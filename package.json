@@ -1,0 +1,12 @@
+{
+  "name": "edunet-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EduNet — B.Tech Adaptive Learning Network. Root scripts for the Freebuff preview (the app itself lives in /backend and is served by Express).",
+  "scripts": {
+    "setup": "cd backend && npm install",
+    "preview": "cd backend && node server.js",
+    "dev": "cd backend && npm run dev",
+    "build": "node -e \"console.log('EduNet has no build step — static HTML/CSS/JS frontend is served directly by the Express server')\""
+  }
+}
