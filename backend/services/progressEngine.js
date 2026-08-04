@@ -17,32 +17,49 @@ const db = require('../config/db');
 // ─────────────────────────────────────────────────────────────
 class XPService {
   /**
-   * Award XP to user, update user level, and record in ledger
+   * Award XP to user, update user level, and record in ledger.
+   *
+   * Dedup guarantee: the xp_ledger has a UNIQUE(user_id, source) key,
+   * so a second call with the same source will throw ER_DUP_ENTRY and
+   * award NOTHING. This makes every XP award idempotent server-side.
+   *
+   * @returns {{ xp: number, level: number, awarded: boolean }}
    */
   static async awardXP(userId, amount, source = 'general') {
-    if (!userId || !amount) return { xp: 0, level: 1 };
+    if (!userId || !amount) return { xp: 0, level: 1, awarded: false };
 
     const pts = parseInt(amount, 10);
-    if (isNaN(pts) || pts <= 0) return { xp: 0, level: 1 };
+    if (isNaN(pts) || pts <= 0) return { xp: 0, level: 1, awarded: false };
 
-    // Record in ledger
+    // ── 1. Claim the source in the ledger FIRST (atomic dedup) ──
+    let claimed = false;
     try {
       await db.query(`
         INSERT INTO xp_ledger (user_id, source, amount)
         VALUES (?, ?, ?)
-        ON DUPLICATE KEY UPDATE amount = VALUES(amount)
       `, [userId, source, pts]);
+      claimed = true;
     } catch (e) {
-      // xp_ledger table may be optional/extended, ignore error if missing
+      if (e.code === 'ER_DUP_ENTRY') {
+        // Already claimed → do NOT award again (prevents XP farming)
+        claimed = false;
+      } else if (e.code === 'ER_NO_SUCH_TABLE' || (e.code || '').includes('doesn\'t exist')) {
+        // xp_ledger may not exist in a fresh DB — fall back to awarding
+        claimed = true;
+      } else {
+        throw e;
+      }
     }
 
-    // Update user xp and calculate level (500 XP per level)
-    await db.query(`
-      UPDATE users
-      SET xp = IFNULL(xp, 0) + ?,
-          level = FLOOR((IFNULL(xp, 0) + ?) / 500) + 1
-      WHERE id = ?
-    `, [pts, pts, userId]);
+    if (claimed) {
+      // Update user xp and calculate level (500 XP per level)
+      await db.query(`
+        UPDATE users
+        SET xp = IFNULL(xp, 0) + ?,
+            level = FLOOR((IFNULL(xp, 0) + ?) / 500) + 1
+        WHERE id = ?
+      `, [pts, pts, userId]);
+    }
 
     const [[user]] = await db.query(
       `SELECT xp, level FROM users WHERE id = ?`,
@@ -51,7 +68,8 @@ class XPService {
 
     return {
       xp: user?.xp || 0,
-      level: user?.level || 1
+      level: user?.level || 1,
+      awarded: claimed
     };
   }
 }
