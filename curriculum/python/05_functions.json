@@ -1,0 +1,96 @@
+{
+  "title": "Functions: Reusable Code Machines",
+  "learningObjectives": [
+    "Define reusable functions using the `def` keyword",
+    "Pass input values (parameters) into functions",
+    "Return output values using the `return` keyword"
+  ],
+  "realLifeStory": {
+    "title": "The Restaurant Kitchen",
+    "text": "Imagine sitting at a restaurant:\n- You hand your order (\"Pepperoni Pizza\") to the waiter 🛒 (**Function Input / Parameter**)\n- The chef bakes the pizza inside the kitchen 👨‍🍳 (**Function Execution**)\n- The waiter brings the fresh pizza to your table 🍕 (**Function Return Value**)\n\nYou don't need to build an oven or knead dough yourself every time you want dinner! A **Function** is a self-contained kitchen machine that takes ingredients (inputs), processes them, and returns a finished dish (output)."
+  },
+  "visualDiagramDescription": {
+    "type": "kitchen_function_pipeline",
+    "description": "Pipeline showing Customer Input (\"Pizza Order\") ➔ Kitchen Function bake_pizza() ➔ Meal Returned (Fresh Pizza)."
+  },
+  "interactiveWidgetDefinition": {
+    "type": "function_machine_widget",
+    "config": {
+      "functionName": "bake_pizza",
+      "sampleInputs": ["Pepperoni", "Mushroom", "Cheese"]
+    }
+  },
+  "stepByStepExplanation": "You define a function using `def function_name(parameter):`. When you call the function, Python passes your input value, runs the internal code block, and sends back the result with `return`.",
+  "executionWalkthrough": [
+    {
+      "step": 1,
+      "title": "Define Function Machine",
+      "code": "def make_juice(fruit):\n    return fruit + \" Juice 🍹\"",
+      "state": "Function Defined: make_juice",
+      "explanation": "Python registers the function recipe named `make_juice` taking parameter `fruit`."
+    },
+    {
+      "step": 2,
+      "title": "Call Function with Input",
+      "code": "drink = make_juice(\"Mango\")",
+      "state": "Parameter Passing: fruit = \"Mango\"",
+      "explanation": "Calls `make_juice` passing \"Mango\" into the `fruit` parameter."
+    },
+    {
+      "step": 3,
+      "title": "Return Finished Output",
+      "code": "print(drink)",
+      "state": "Return Received: \"Mango Juice 🍹\"",
+      "explanation": "The function returns \"Mango Juice 🍹\", which gets printed.",
+      "output": "Mango Juice 🍹"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "bad": "def greet(name)\n    print(\"Hello\", name)",
+      "good": "def greet(name):\n    print(\"Hello\", name)",
+      "explanation": "Don't forget the colon (`:`) at the end of the `def` header line!"
+    }
+  ],
+  "guidedPractice": {
+    "prompt": "Complete the function header to define a function named `square` taking parameter `x`.",
+    "code": "____ square(x):",
+    "solution": "def"
+  },
+  "miniChallenge": "Write a function `double_number(n)` that returns `n * 2`. Call it with 5 and print the result.",
+  "miniProject": {
+    "title": "Currency Converter Calculator",
+    "description": "Create a function `usd_to_eur(dollars)` that converts USD to Euros (rate: 0.92)!",
+    "starterCode": "def usd_to_eur(dollars):\n    return dollars * 0.92\n\namount_usd = 100\namount_eur = usd_to_eur(amount_usd)\nprint(amount_usd, \"USD =\", amount_eur, \"EUR\")",
+    "expectedOutput": "100 USD = 92.0 EUR"
+  },
+  "quiz": [
+    {
+      "question": "Which keyword is used to define a new function in Python?",
+      "options": ["def", "function", "create", "make"],
+      "correct": 0,
+      "explanation": "`def` (short for define) is the keyword used to create functions in Python."
+    },
+    {
+      "question": "What does the `return` keyword do inside a function?",
+      "options": [
+        "It sends the finished output value back to where the function was called",
+        "It restarts the computer",
+        "It deletes the function definition",
+        "It loops forever"
+      ],
+      "correct": 0,
+      "explanation": "`return` exits the function and sends the result back to the calling code."
+    }
+  ],
+  "lessonSummary": [
+    "Functions package reusable blocks of code under a single name",
+    "`def function_name(parameter):` creates a function",
+    "Parameters pass input ingredients into the function",
+    "`return` sends the finished result back to the caller"
+  ],
+  "bridgeToNextLesson": {
+    "nextTitle": "Lists: Storing Collections of Data",
+    "text": "Now that you can write reusable functions, let's learn how to store multiple items together inside Lists!"
+  }
+}

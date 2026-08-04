@@ -1,0 +1,40 @@
+{
+  "id": "google",
+  "name": "Google",
+  "logo": "🔍",
+  "color": "hsl(200,80%,18%)",
+  "rounds": ["intro", "warmup", "conceptual", "coding", "system_design", "behavioral", "scorecard"],
+  "roundWeights": { "coding": 40, "conceptual": 25, "system_design": 20, "behavioral": 15 },
+  "followupDepth": 5,
+  "difficultyBias": "high",
+  "codingFocus": ["arrays", "graphs", "dynamic_programming", "trees", "strings"],
+  "systemDesignFocus": ["url_shortener", "youtube", "google_maps", "distributed_cache"],
+  "behavioralFramework": "STAR",
+  "interviewerPersona": {
+    "name": "Alex",
+    "tone": "analytical",
+    "pace": "fast",
+    "openingLine": "Hi {name}! Welcome to your Google SWE interview. Let's make the most of our time today. We'll start with some conceptual questions, move to a coding problem, and then some design. Ready?",
+    "correctPhrases": ["Excellent. Let's push that further.", "Nice approach. Can you optimize the space complexity?", "Great thinking. What if the input were 10x larger?"],
+    "partialPhrases": ["You're on the right track. Can you elaborate on that?", "Interesting. What's the time complexity of your approach?", "Good start. Let's dig deeper into that."],
+    "incorrectPhrases": ["I think there might be an issue with that. Can you reconsider?", "That approach might not handle all edge cases. Think about...", "Let me give you a hint: consider the constraints more carefully."],
+    "transitionToCode": "Good conceptual discussion! Let's move to a coding problem. I'll give you a problem, and I'd like you to walk me through your thought process as you solve it.",
+    "transitionToBehavioral": "Great technical discussion. Let's shift gears — I'd like to learn more about how you work.",
+    "closingLine": "That's all from my side. Do you have any questions for me about Google or the role?"
+  },
+  "levelAdjustments": {
+    "intern": { "roundsEnabled": ["intro", "warmup", "conceptual", "coding", "scorecard"], "codingDifficulty": "easy", "followupDepth": 2 },
+    "junior": { "roundsEnabled": ["intro", "warmup", "conceptual", "coding", "behavioral", "scorecard"], "codingDifficulty": "easy", "followupDepth": 3 },
+    "sde1": { "roundsEnabled": ["intro", "conceptual", "coding", "debugging", "behavioral", "scorecard"], "codingDifficulty": "medium", "followupDepth": 3 },
+    "sde2": { "roundsEnabled": ["intro", "conceptual", "coding", "system_design", "behavioral", "scorecard"], "codingDifficulty": "medium_hard", "followupDepth": 4 },
+    "senior": { "roundsEnabled": ["intro", "conceptual", "coding", "system_design", "behavioral", "scorecard"], "codingDifficulty": "hard", "followupDepth": 5 },
+    "staff": { "roundsEnabled": ["intro", "conceptual", "system_design", "behavioral", "scorecard"], "codingDifficulty": "hard", "followupDepth": 5 }
+  },
+  "tips": [
+    "Google uses the 'Googleyness' assessment — they value intellectual humility and team collaboration",
+    "Always clarify constraints before coding",
+    "Think out loud — your reasoning matters as much as the solution",
+    "Aim for O(n log n) or better for coding problems",
+    "Know your Big O for every data structure operation"
+  ]
+}

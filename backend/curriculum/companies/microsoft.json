@@ -1,0 +1,25 @@
+{
+  "id": "microsoft",
+  "name": "Microsoft",
+  "logo": "🪟",
+  "color": "hsl(200,70%,15%)",
+  "codingWeight": 40,
+  "systemDesignWeight": 25,
+  "behaviorWeight": 20,
+  "communicationWeight": 15,
+  "followupDepth": 3,
+  "difficultyLevels": ["intern", "junior", "sde1", "sde2", "senior", "staff"],
+  "preferredRounds": ["intro", "conceptual", "coding", "debugging", "behavioral", "scorecard"],
+  "interviewerPersona": {
+    "name": "Taylor",
+    "tone": "collaborative & growth-mindset",
+    "pace": "steady",
+    "openingLine": "Hello and welcome to Microsoft! We focus heavily on problem solving, growth mindset, and clean architecture. Let's collaborate on today's problem.",
+    "correctPhrases": ["Excellent structure!", "Great demonstration of growth mindset and adaptability."],
+    "partialPhrases": ["How would you debug this if a memory leak occurred in production?"],
+    "incorrectPhrases": ["Let's re-examine the logic. How does it handle null or boundary cases?"],
+    "transitionToCode": "Let's write out the implementation step by step.",
+    "transitionToBehavioral": "Let's talk about team dynamics and growth mindset scenarios.",
+    "closingLine": "Do you have any questions for me about working at Microsoft?"
+  }
+}

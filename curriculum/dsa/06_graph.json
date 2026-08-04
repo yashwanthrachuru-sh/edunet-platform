@@ -1,0 +1,85 @@
+{
+  "title": "Graphs: Google Maps Highway Network",
+  "learningObjectives": [
+    "Understand vertices (nodes) and edges (connections)",
+    "Distinguish between directed and undirected graphs",
+    "Explore Breadth-First Search (BFS) network traversal"
+  ],
+  "realLifeStory": {
+    "title": "Google Maps Highway Network",
+    "text": "Imagine opening Google Maps to plan a road trip across four cities:\n- **City A** (Hyderabad) connects to **City B** (Bengaluru) via Highway 44.\n- **City B** connects to **City C** (Chennai).\n- **City C** connects back to **City A**.\n\nNotice that unlike a tree where hierarchy goes down, roads form interconnected loops and webs!\n\nThis network structure is called a **Graph**. Each city is a **Vertex (Node)** and each connecting highway is an **Edge**."
+  },
+  "visualDiagramDescription": {
+    "type": "city_highway_graph",
+    "description": "Interconnected city map: (City A) --- [Highway 1] ---> (City B) <--- [Highway 2] ---> (City C)."
+  },
+  "interactiveWidgetDefinition": {
+    "type": "bfs_graph_animator",
+    "config": {
+      "nodes": ["City A", "City B", "City C", "City D"],
+      "edges": [["City A", "City B"], ["City B", "City C"], ["City C", "City D"], ["City A", "City D"]]
+    }
+  },
+  "stepByStepExplanation": "A Graph $G = (V, E)$ consists of a set of Vertices $V$ and Edges $E$. Edges can be bidirectional (undirected) or one-way streets (directed).",
+  "executionWalkthrough": [
+    {
+      "step": 1,
+      "title": "Add Vertices",
+      "code": "graph.add_vertex(\"City A\")\ngraph.add_vertex(\"City B\")",
+      "state": "Graph: Vertices [City A, City B]",
+      "explanation": "Creates two city node vertices in the graph network."
+    },
+    {
+      "step": 2,
+      "title": "Add Connecting Edge",
+      "code": "graph.add_edge(\"City A\", \"City B\")",
+      "state": "Graph: City A <===> City B",
+      "explanation": "Connects City A and City B with an edge highway."
+    },
+    {
+      "step": 3,
+      "title": "Run BFS Traversal",
+      "code": "bfs(graph, start=\"City A\")",
+      "state": "Traversal Order ➔ City A, City B, City C",
+      "explanation": "Explores neighboring city nodes level-by-level using Breadth-First Search.",
+      "output": "City A -> City B -> City C"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "bad": "visited_nodes = []",
+      "good": "visited_nodes = set()",
+      "explanation": "In Graph traversals, always track visited nodes using a Set to avoid getting trapped in infinite loops!"
+    }
+  ],
+  "guidedPractice": {
+    "prompt": "What are the connections between nodes in a Graph called?",
+    "code": "connections = '____'",
+    "solution": "Edges"
+  },
+  "miniChallenge": "Create a graph representation connecting 3 friends: Alice <-> Bob <-> Charlie.",
+  "miniProject": {
+    "title": "Social Network Friend Recommender",
+    "description": "Model friend connections as a graph and recommend mutual friends!",
+    "starterCode": "friends = {\n    'Alice': ['Bob', 'Charlie'],\n    'Bob': ['Alice', 'David'],\n    'Charlie': ['Alice']\n}\nprint(\"Alice's Friends:\", friends['Alice'])",
+    "expectedOutput": "Alice's Friends: ['Bob', 'Charlie']"
+  },
+  "quiz": [
+    {
+      "question": "What is a node in a Graph called?",
+      "options": ["Vertex", "Edge", "Root", "Leaf"],
+      "correct": 0,
+      "explanation": "In Graph theory, nodes are called Vertices and connections are called Edges."
+    }
+  ],
+  "lessonSummary": [
+    "Graphs consist of Vertices (Nodes) and Edges (Connections)",
+    "Edges can be one-way (directed) or two-way (undirected)",
+    "Can contain cycles and loops unlike Trees",
+    "Used in Google Maps routing, Social networks, and Internet routers"
+  ],
+  "bridgeToNextLesson": {
+    "nextTitle": "Binary Search: Guessing a Number from 1 to 100",
+    "text": "Now that you understand graph networks, let's learn how to search sorted data in $O(\\log N)$ time using Binary Search!"
+  }
+}

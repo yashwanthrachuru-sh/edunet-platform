@@ -5,7 +5,10 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "migrate": "node scripts/run_migrations.js",
+    "backup": "node scripts/backup_db.js",
+    "test": "node verify_backend.js"
   },
   "keywords": [
     "edunet",

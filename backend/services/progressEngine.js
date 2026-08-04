@@ -25,24 +25,40 @@ class XPService {
     const pts = parseInt(amount, 10);
     if (isNaN(pts) || pts <= 0) return { xp: 0, level: 1 };
 
-    // Record in ledger
+    // FIX (Bug #3): Check idempotency via xp_ledger BEFORE updating users table.
+    // The old code always ran `UPDATE users SET xp = xp + ?` even when the ledger
+    // row already existed (ON DUPLICATE KEY UPDATE only prevents duplicate ledger rows,
+    // not the user XP increment).
+    let alreadyAwarded = false;
     try {
-      await db.query(`
-        INSERT INTO xp_ledger (user_id, source, amount)
-        VALUES (?, ?, ?)
-        ON DUPLICATE KEY UPDATE amount = VALUES(amount)
-      `, [userId, source, pts]);
+      const [[existing]] = await db.query(
+        `SELECT id FROM xp_ledger WHERE user_id = ? AND source = ? LIMIT 1`,
+        [userId, source]
+      );
+      if (existing) {
+        alreadyAwarded = true;
+      } else {
+        await db.query(
+          `INSERT INTO xp_ledger (user_id, source, amount) VALUES (?, ?, ?)`,
+          [userId, source, pts]
+        );
+      }
     } catch (e) {
-      // xp_ledger table may be optional/extended, ignore error if missing
+      // xp_ledger table may be optional; ignore if missing but still award XP
     }
 
-    // Update user xp and calculate level (500 XP per level)
-    await db.query(`
-      UPDATE users
-      SET xp = IFNULL(xp, 0) + ?,
-          level = FLOOR((IFNULL(xp, 0) + ?) / 500) + 1
-      WHERE id = ?
-    `, [pts, pts, userId]);
+    if (!alreadyAwarded) {
+      // FIX (Bug #6): Update XP first, then compute level from the NEW xp total
+      await db.query(
+        `UPDATE users SET xp = IFNULL(xp, 0) + ? WHERE id = ?`,
+        [pts, userId]
+      );
+      // Compute level from the updated xp total (separate query to avoid stale read)
+      await db.query(
+        `UPDATE users SET level = FLOOR(IFNULL(xp, 0) / 500) + 1 WHERE id = ?`,
+        [userId]
+      );
+    }
 
     const [[user]] = await db.query(
       `SELECT xp, level FROM users WHERE id = ?`,
@@ -87,6 +103,8 @@ class UnlockService {
       if (!m.level) {
         const levelIdx = Math.floor((idx / totalModules) * 3);
         m.level = levelIdx === 0 ? 'beginner' : levelIdx === 1 ? 'intermediate' : 'expert';
+      } else {
+        m.level = String(m.level).toLowerCase();
       }
     });
 
@@ -148,6 +166,7 @@ class UnlockService {
 
       const lessonObj = {
         ...l,
+        level: (l.level || 'beginner').toString().toLowerCase(),
         completed: isCompleted,
         status: status,
         locked: status === 'locked'

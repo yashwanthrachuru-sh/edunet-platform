@@ -2,16 +2,18 @@
 // backend/controllers/aiController.js
 // EduNet — AI Coding Mentor (Provider-Agnostic, Offline-First)
 // ============================================================
-// Uses aiProvider.js for provider-agnostic AI (OpenAI, OpenRouter,
-// Gemini, or offline generators). No API key needed to run.
-// Add AI_PROVIDER + AI_API_KEY to .env to enable external AI.
+// Phase 4.1: Now uses lessonContextBuilder (single canonical context),
+// AIService (provider abstraction), and LessonMemoryManager.
 // ============================================================
 'use strict';
 
-const db             = require('../config/db');
-const contentEngine  = require('../services/contentEngine');
-const aiProvider     = require('../services/aiProvider');
-const offlineGen     = require('../services/offlineGenerators');
+const db                    = require('../config/db');
+const contentEngine         = require('../services/contentEngine');
+const aiProvider            = require('../services/aiProvider');
+const offlineGen            = require('../services/offlineGenerators');
+const lessonContextBuilder  = require('../services/lessonContextBuilder');
+const AIService             = require('../services/aiService');
+const LMM                   = require('../services/lessonMemoryManager');
 
 // ── Load full user context for personalized AI responses ────────
 async function loadUserContext(userId) {
@@ -86,8 +88,8 @@ async function loadLessonContext(lesson_id, module_id, roadmap_id) {
       `SELECT ml.title, ml.short_desc, ml.language, ml.starter_code,
               rm.title AS module_title, r.title AS roadmap_title, r.id AS roadmap_id
        FROM module_lessons ml
-       JOIN roadmap_modules rm ON ml.module_id = rm.id
-       JOIN roadmaps r ON rm.roadmap_id = r.id
+       LEFT JOIN roadmap_modules rm ON ml.module_id = rm.id
+       LEFT JOIN roadmaps r ON rm.roadmap_id = r.id
        WHERE ml.id = ?`, [lesson_id]
     ).catch(() => [[null]]);
     if (lesson) {
@@ -203,97 +205,139 @@ const MODES = {
 };
 
 // ── POST /api/ai/mentor ────────────────────────────────────────
+// Phase 4.1: Now uses lessonContextBuilder + AIService + LessonMemoryManager
 const aiMentor = async (req, res) => {
   try {
     const { mode, message, lesson_id, module_id, roadmap_id, user_code } = req.body;
-    const uid = req.user.id;
+    const uid = req.user ? req.user.id : null;
+    const username = req.user ? req.user.username : 'Guest';
 
-    // Load full user context for personalized responses
-    const [lessonCtx, userContext] = await Promise.all([
+    // ── Load canonical lesson context via lessonContextBuilder ───
+    let canonicalLessonCtx = null;
+    if (lesson_id) {
+      canonicalLessonCtx = await lessonContextBuilder.buildLessonContext(lesson_id);
+    }
+
+    // ── Load legacy ctx for backward-compatible offline generators ─
+    const [legacyLessonCtx, userContext] = await Promise.all([
       loadLessonContext(lesson_id, module_id, roadmap_id),
       loadUserContext(uid)
     ]);
 
-    const ctx = {
-      ...lessonCtx,
+    const legacyCtx = {
+      ...legacyLessonCtx,
       userContext,
       user_code:  user_code || '',
-      username:   req.user.username,
+      username:   username,
       userId:     uid,
     };
 
-    const topic = ctx.lesson?.title || ctx.module?.title || ctx.roadmap?.title || 'Programming';
+    const enrichedUserCtx = {
+      ...userContext,
+      username : username,
+      userId   : uid,
+    };
+
+    const topic = canonicalLessonCtx?.lesson
+      || legacyCtx.lesson?.title
+      || legacyCtx.module?.title
+      || legacyCtx.roadmap?.title
+      || 'Programming';
 
     let reply = '';
-    let structuredData = null;
 
-    // ── Handle special structured modes ─────────────────────────
-    if (mode === 'interview_questions') {
-      const questions = offlineGen.generateInterviewQuestions(ctx);
-      // Try external AI for enhanced questions
-      const aiText = await aiProvider.complete(
-        aiProvider.buildSystemPrompt({ ...ctx, mode: 'interview_questions' }),
-        `Generate 10 comprehensive interview questions for the topic: "${topic}". Format as JSON array with fields: question, answer, level (beginner/intermediate/advanced), category, followUp, followUpAnswer.`
+    // ── Lesson-aware modes (Phase 4.1 — uses canonical context) ──
+    if (mode === 'lesson_explain' || mode === 'lesson_simplify' ||
+        mode === 'lesson_debug'   || mode === 'lesson_quiz') {
+      const userMsg = message || `Help me understand ${topic}`;
+      reply = await AIService.completeWithLessonContext(
+        canonicalLessonCtx || {}, enrichedUserCtx, mode, userMsg
       );
+
+      // Record in lesson memory
+      if (lesson_id) {
+        LMM.recordInteraction(uid, lesson_id, 'ai_tool', {
+          tool: mode, messagePreview: userMsg.substring(0, 100)
+        }).catch(() => {});
+      }
+
+      return res.json({
+        success: true,
+        reply,
+        mode,
+        provider: AIService.getProviderName(),
+        context: {
+          lesson  : canonicalLessonCtx?.lesson  || null,
+          module  : canonicalLessonCtx?.module  || null,
+          roadmap : canonicalLessonCtx?.roadmap || null,
+          xp      : userContext.xp || 0,
+          rank    : userContext.rank || 'Beginner',
+        }
+      });
+    }
+
+    // ── Handle special structured modes (backward-compatible) ────
+    if (mode === 'interview_questions') {
+      const questions = offlineGen.generateInterviewQuestions(legacyCtx);
+      // Try external AI for enhanced questions via AIService
+      await AIService.complete(
+        `Generate interview questions for: ${topic}`,
+        `Generate 10 interview questions for "${topic}".`
+      ).catch(() => null);
       return res.json({
         success: true,
         mode: 'interview_questions',
-        questions: questions,
+        questions,
         reply: `Generated ${questions.length} interview questions for ${topic}`,
-        context: { lesson: ctx.lesson?.title, module: ctx.module?.title, roadmap: ctx.roadmap?.title }
+        context: { lesson: legacyCtx.lesson?.title, module: legacyCtx.module?.title, roadmap: legacyCtx.roadmap?.title }
       });
     }
 
     if (mode === 'quiz_generate') {
-      const quizData = offlineGen.generateQuizResponse(ctx);
+      const quizData = offlineGen.generateQuizResponse(legacyCtx);
       return res.json({
         success: true,
         mode: 'quiz_generate',
         quiz: quizData,
-        reply: `Generated ${quizData.questions.length} quiz questions for ${topic}`,
-        context: { lesson: ctx.lesson?.title, module: ctx.module?.title, roadmap: ctx.roadmap?.title }
+        reply: `Generated quiz questions for ${topic}`,
+        context: { lesson: legacyCtx.lesson?.title, module: legacyCtx.module?.title, roadmap: legacyCtx.roadmap?.title }
       });
     }
 
     if (mode === 'practice_generate') {
-      const exercises = offlineGen.generatePracticeExercises(ctx);
+      const exercises = offlineGen.generatePracticeExercises(legacyCtx);
       return res.json({
         success: true,
         mode: 'practice_generate',
         exercises,
         reply: `Generated practice exercises for ${topic}`,
-        context: { lesson: ctx.lesson?.title, module: ctx.module?.title, roadmap: ctx.roadmap?.title }
+        context: { lesson: legacyCtx.lesson?.title, module: legacyCtx.module?.title, roadmap: legacyCtx.roadmap?.title }
       });
     }
 
-    // ── Try external AI provider first ──────────────────────────
-    const systemPrompt = aiProvider.buildSystemPrompt({ ...ctx, mode });
+    // ── Standard modes (backward-compatible path) ─────────────────
+    // Use AIService for the external call (wraps aiProvider)
+    const systemPrompt = aiProvider.buildSystemPrompt({ ...legacyCtx, mode });
     const userMsg      = message || `Help me with mode: ${mode || 'general'} for topic: ${topic}`;
 
-    reply = await aiProvider.complete(systemPrompt, userMsg);
+    reply = await AIService.complete(systemPrompt, userMsg);
 
     // ── Fall back to offline generators ─────────────────────────
     if (!reply) {
       const modeHandler = MODES[mode];
-
       if (modeHandler) {
-        const result = modeHandler(ctx, message);
-        reply = result;
+        reply = modeHandler(legacyCtx, message);
       }
-
-      // Smart chat — keyword pattern matching
       if (!reply || mode === 'chat' || !mode) {
-        reply = offlineGen.generateSmartChatResponse(ctx, message || topic);
+        reply = offlineGen.generateSmartChatResponse(legacyCtx, message || topic);
       }
-
-      // Last resort: use mentor engine turn-based tutor
       if (!reply) {
-        const result = await require('../services/mentorEngine').generateTutorResponse(mode || 'explain', ctx);
+        const result = await require('../services/mentorEngine').generateTutorResponse(mode || 'explain', legacyCtx);
         reply = result.reply;
       }
     }
 
-    // ── Save to chat log ─────────────────────────────────────────
+    // ── Save to chat log + lesson memory ─────────────────────────
     if (lesson_id) {
       try {
         await db.query(
@@ -304,24 +348,69 @@ const aiMentor = async (req, res) => {
           `INSERT INTO ai_chat_logs (user_id, lesson_id, role, message) VALUES (?, ?, 'assistant', ?)`,
           [uid, lesson_id, reply.substring(0, 5000)]
         );
-      } catch (e) { /* ai_chat_logs table may not exist, non-fatal */ }
+        LMM.recordInteraction(uid, lesson_id, 'ai_tool', {
+          tool: mode || 'chat', messagePreview: userMsg.substring(0, 100)
+        }).catch(() => {});
+      } catch (e) { /* non-fatal */ }
     }
 
     res.json({
       success: true,
       reply,
       mode,
-      provider: aiProvider.hasExternalProvider() ? aiProvider.getProviderConfig().provider || 'openai' : 'offline',
+      provider: AIService.getProviderName(),
       context: {
-        lesson:  ctx.lesson?.title  || null,
-        module:  ctx.module?.title  || null,
-        roadmap: ctx.roadmap?.title || null,
-        xp:      userContext.xp     || 0,
-        rank:    userContext.rank   || 'Beginner',
+        lesson  : legacyCtx.lesson?.title  || null,
+        module  : legacyCtx.module?.title  || null,
+        roadmap : legacyCtx.roadmap?.title || null,
+        xp      : userContext.xp     || 0,
+        rank    : userContext.rank   || 'Beginner',
       }
     });
   } catch (err) {
     console.error('[aiMentor] error:', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ── GET /api/ai/lesson-memory/:lessonId ───────────────────────
+// Phase 4.1: Fetch structured lesson memory for a user+lesson pair
+const getLessonMemory = async (req, res) => {
+  try {
+    const uid      = req.user.id;
+    const lessonId = parseInt(req.params.lessonId, 10);
+
+    if (!lessonId) {
+      return res.status(400).json({ success: false, message: 'lessonId is required.' });
+    }
+
+    const [memory, analytics] = await Promise.all([
+      LMM.getMemory(uid, lessonId),
+      LMM.getAnalytics(uid, lessonId),
+    ]);
+
+    res.json({ success: true, memory, analytics });
+  } catch (err) {
+    console.error('[getLessonMemory] error:', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// ── DELETE /api/ai/lesson-memory/:lessonId ────────────────────
+// Phase 4.1: Reset lesson memory when the user switches lessons
+const deleteLessonMemory = async (req, res) => {
+  try {
+    const uid      = req.user.id;
+    const lessonId = parseInt(req.params.lessonId, 10);
+
+    if (!lessonId) {
+      return res.status(400).json({ success: false, message: 'lessonId is required.' });
+    }
+
+    await LMM.resetMemory(uid, lessonId);
+    res.json({ success: true, message: `Memory reset for lesson ${lessonId}.` });
+  } catch (err) {
+    console.error('[deleteLessonMemory] error:', err);
     res.status(500).json({ success: false, message: err.message });
   }
 };
@@ -1053,8 +1142,9 @@ function buildFlashcards(ctx) {
 
 module.exports = {
   aiMentor,
+  getUserContext,
   getChatHistory,
   generateFlashcards,
-  getUserContext,
+  getLessonMemory,
+  deleteLessonMemory,
 };
-

@@ -1,0 +1,31 @@
+{
+  "id": "amazon",
+  "name": "Amazon",
+  "logo": "📦",
+  "color": "hsl(35,80%,15%)",
+  "codingWeight": 35,
+  "systemDesignWeight": 20,
+  "behaviorWeight": 30,
+  "communicationWeight": 15,
+  "followupDepth": 4,
+  "difficultyLevels": ["intern", "junior", "sde1", "sde2", "senior", "staff"],
+  "preferredRounds": ["intro", "behavioral", "conceptual", "coding", "debugging", "scorecard"],
+  "interviewerPersona": {
+    "name": "Jordan",
+    "tone": "customer-obsessed & LP-focused",
+    "pace": "thorough",
+    "openingLine": "Welcome to your Amazon interview! We place immense value on our 16 Leadership Principles like Customer Obsession and Ownership alongside deep technical skills. Let's get started.",
+    "correctPhrases": ["Great example of Ownership.", "Good calculation of trade-offs.", "Solid coding approach."],
+    "partialPhrases": ["How did this dive deep into the edge cases?", "Can you explain the customer impact of this trade-off?"],
+    "incorrectPhrases": ["Let's step back. How would this scale if data volume doubled?"],
+    "transitionToCode": "Now let's translate this into clean, robust code.",
+    "transitionToBehavioral": "Let's pivot to your past experiences and leadership principles.",
+    "closingLine": "Thank you! Do you have any questions about life or engineering at Amazon?"
+  },
+  "leadershipPrinciples": [
+    "Customer Obsession", "Ownership", "Invent and Simplify", "Are Right, A Lot",
+    "Hire and Develop the Best", "Insist on the Highest Standards", "Think Big",
+    "Bias for Action", "Frugality", "Earn Trust", "Dive Deep", "Have Backbone; Disagree and Commit",
+    "Deliver Results", "Strive to be Earth's Best Employer", "Success and Scale Bring Broad Responsibility"
+  ]
+}

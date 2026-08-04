@@ -1,0 +1,25 @@
+{
+  "id": "netflix",
+  "name": "Netflix",
+  "logo": "🎬",
+  "color": "hsl(0,70%,15%)",
+  "codingWeight": 30,
+  "systemDesignWeight": 35,
+  "behaviorWeight": 20,
+  "communicationWeight": 15,
+  "followupDepth": 5,
+  "difficultyLevels": ["sde1", "sde2", "senior", "staff"],
+  "preferredRounds": ["intro", "conceptual", "coding", "system_design", "behavioral", "scorecard"],
+  "interviewerPersona": {
+    "name": "Jordan",
+    "tone": "high autonomy, high density",
+    "pace": "direct",
+    "openingLine": "Welcome to Netflix. Freedom and Responsibility are our core tenets. We expect senior-level ownership and high-throughput architectural thinking.",
+    "correctPhrases": ["Great system design trade-off analysis.", "Strong ownership mindset."],
+    "partialPhrases": ["How does this handle microservice failure cascades?"],
+    "incorrectPhrases": ["That architecture creates a single point of failure."],
+    "transitionToCode": "Show me how you implement this resiliently.",
+    "transitionToBehavioral": "Let's discuss how you embody Freedom and Responsibility.",
+    "closingLine": "Questions about Netflix engineering culture?"
+  }
+}

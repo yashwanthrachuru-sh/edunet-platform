@@ -1,0 +1,92 @@
+{
+  "title": "Web Development: HTTP Requests & Web APIs",
+  "learningObjectives": [
+    "Understand the Client-Server HTTP architecture",
+    "Distinguish between `GET` (reading data) and `POST` (sending data) requests",
+    "Interpret HTTP status codes (200 OK, 404 Not Found, 500 Server Error)"
+  ],
+  "realLifeStory": {
+    "title": "The Restaurant Waiter & Menu",
+    "text": "Imagine dining at a restaurant:\n- You (**Client / Browser**) look at the menu items.\n- You tell the waiter (**HTTP Request**): \"I would like a Cheese Pizza, please!\" 🍕\n- The waiter carries your order to the kitchen (**Web Server**).\n- The kitchen prepares the pizza and the waiter returns it to your table (**HTTP 200 OK Response**).\n- If you ordered something not on the menu (e.g. \"Dragon Wings\"), the waiter says: **\"404 Item Not Found!\"** ❌\n\nThis is how **Web APIs** work. Your browser sends HTTP requests to servers and receives structured JSON or HTML responses back."
+  },
+  "visualDiagramDescription": {
+    "type": "client_server_waiter",
+    "description": "Interactive model: [Browser Client] ➔ (HTTP GET /api/menu) ➔ [Web Server] ➔ (200 OK JSON Data)."
+  },
+  "interactiveWidgetDefinition": {
+    "type": "api_request_tester",
+    "config": {
+      "endpoints": [
+        { "method": "GET", "url": "/api/users", "status": 200, "response": "[\"Alice\", \"Bob\"]" },
+        { "method": "GET", "url": "/api/missing", "status": 404, "response": "{\"error\": \"Not Found\"}" }
+      ]
+    }
+  },
+  "stepByStepExplanation": "HTTP (HyperText Transfer Protocol) governs web requests. **GET** requests retrieve data without altering server state. **POST** requests submit new data (like login forms or user signups).",
+  "executionWalkthrough": [
+    {
+      "step": 1,
+      "title": "Send GET Request",
+      "code": "fetch('https://api.edunet.com/users')\n  .then(res => res.json())",
+      "state": "Request Sent: GET /users",
+      "explanation": "Browser sends an HTTP GET request packet to the web server endpoint."
+    },
+    {
+      "step": 2,
+      "title": "Server Processing",
+      "code": "app.get('/users', (req, res) => res.json(users));",
+      "state": "Server Code Executed",
+      "explanation": "Web server queries database and prepares JSON user array."
+    },
+    {
+      "step": 3,
+      "title": "Receive 200 OK Response",
+      "code": "console.log(data)",
+      "state": "Status: 200 OK | Payload Received",
+      "explanation": "Browser receives 200 OK status code along with JSON data.",
+      "output": "[\"Alice\", \"Bob\"]"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "bad": "fetch('https://api.com/user', { method: 'GET', body: JSON.stringify(data) })",
+      "good": "fetch('https://api.com/user', { method: 'POST', body: JSON.stringify(data) })",
+      "explanation": "HTTP GET requests should NEVER include a request payload body! Use POST when submitting data."
+    }
+  ],
+  "guidedPractice": {
+    "prompt": "What HTTP status code indicates a successful request?",
+    "code": "status_code = ____",
+    "solution": "200"
+  },
+  "miniChallenge": "Send a mock POST request to `/api/login` with `username: \"Alice\"` and `password: \"secret\"`.",
+  "miniProject": {
+    "title": "Live Weather Forecast API Fetcher",
+    "description": "Write a JavaScript function to fetch current weather data for a target city using `fetch()`!",
+    "starterCode": "async function getWeather(city) {\n    // Simulate API fetch\n    const response = { status: 200, temp: '28°C', condition: 'Sunny ☀️' };\n    return response;\n}\n\ngetWeather('Hyderabad').then(data => print('Weather:', data.temp, data.condition));",
+    "expectedOutput": "Weather: 28°C Sunny ☀️"
+  },
+  "quiz": [
+    {
+      "question": "What does HTTP status code 404 signify?",
+      "options": [
+        "Page or Resource Not Found on the server",
+        "Successful request",
+        "Server crashed",
+        "Unauthorized access"
+      ],
+      "correct": 0,
+      "explanation": "Status 404 indicates that the requested URL or API endpoint does not exist on the server."
+    }
+  ],
+  "lessonSummary": [
+    "HTTP governs communication between Web Browsers (Clients) and Web Servers",
+    "GET fetches data; POST submits new data",
+    "Status 200 means OK success; 404 means Not Found; 500 means Internal Server Error",
+    "APIs return structured JSON data payloads to web apps"
+  ],
+  "bridgeToNextLesson": {
+    "nextTitle": "Frontend UI Frameworks & Component Architecture",
+    "text": "Now that you understand HTTP API requests, let's learn how modern Web Frameworks render component views!"
+  }
+}

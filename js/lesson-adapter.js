@@ -61,7 +61,7 @@ window.LessonAdapter = (function () {
     return {
       // ── Identity ─────────────────────────────────────────────
       id            : lesson.id,
-      title         : str(meta.title || lesson.title, 'Untitled Lesson'),
+      title         : str(meta.title || (lesson.authored_curriculum && lesson.authored_curriculum.title) || lesson.title, 'Untitled Lesson'),
       schemaVersion : '2.0',
       language      : str(lesson.language, 'python'),
       estimatedTime : meta.estimatedTime || lesson.estimated_hours || 30,
@@ -76,7 +76,12 @@ window.LessonAdapter = (function () {
       shortDesc     : str(lesson.short_desc || meta.description, ''),
       prerequisites : arr(meta.prerequisites),
       keywords      : arr(meta.keywords || lesson.keywords),
-      learningObjectives: arr(meta.learningObjectives || meta.learning_objectives),
+      roadmapTitle  : str(lesson.roadmap_title || lesson.roadmapTitle || (lesson.roadmap ? lesson.roadmap.toUpperCase() : 'Roadmap')),
+      previousLesson: lesson.prev_lesson || lesson.previousLesson || lesson._prevLesson || null,
+      nextLesson    : lesson.next_lesson || lesson.nextLesson || lesson._nextLesson || null,
+      authored      : obj(lesson.authored_curriculum || lesson.authored),
+
+
 
       // ── Beginner section ─────────────────────────────────────
       beginner: {

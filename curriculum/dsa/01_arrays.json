@@ -1,0 +1,84 @@
+{
+  "title": "Arrays: Numbered School Lockers",
+  "learningObjectives": [
+    "Understand contiguous memory array storage",
+    "Access elements in constant time O(1) using index positions",
+    "Recognize that array indexes start at 0"
+  ],
+  "realLifeStory": {
+    "title": "The Row of Numbered Lockers",
+    "text": "Imagine walking down a school hallway with a long row of lockers:\n- Locker 0 contains an Apple 🍎\n- Locker 1 contains a Banana 🍌\n- Locker 2 contains an Orange 🍊\n\nIf your friend asks for the item in Locker 1, you don't need to open every single locker in the school! You walk directly to Locker 1 and grab the Banana.\n\nAn **Array** works the exact same way. Items are stored side-by-side in memory, and each slot has a position number called an **Index** starting at 0."
+  },
+  "visualDiagramDescription": {
+    "type": "array_lockers",
+    "description": "Row of numbered locker slots: Slot [0] ➔ \"Apple\", Slot [1] ➔ \"Banana\", Slot [2] ➔ \"Orange\"."
+  },
+  "interactiveWidgetDefinition": {
+    "type": "array_slot_inspector",
+    "config": {
+      "elements": ["Apple", "Banana", "Orange"]
+    }
+  },
+  "stepByStepExplanation": "In an array, all elements sit right next to each other in memory. The computer calculates the exact memory location using `base_address + index * element_size`.",
+  "executionWalkthrough": [
+    {
+      "step": 1,
+      "title": "Initialize Array",
+      "code": "fruits = [\"Apple\", \"Banana\", \"Orange\"]",
+      "state": "Array: [0: \"Apple\", 1: \"Banana\", 2: \"Orange\"]",
+      "explanation": "Creates an array of 3 items in contiguous memory slots."
+    },
+    {
+      "step": 2,
+      "title": "Lookup Element by Index 0",
+      "code": "first_item = fruits[0]",
+      "state": "Access Slot [0] ➔ \"Apple\"",
+      "explanation": "Directly accesses index 0 to fetch \"Apple\" in O(1) constant time.",
+      "output": "Apple"
+    },
+    {
+      "step": 3,
+      "title": "Modify Element at Index 1",
+      "code": "fruits[1] = \"Mango\"",
+      "state": "Array: [0: \"Apple\", 1: \"Mango\", 2: \"Orange\"]",
+      "explanation": "Replaces \"Banana\" at index 1 with \"Mango\"."
+    }
+  ],
+  "commonMistakes": [
+    {
+      "bad": "first_item = fruits[1]",
+      "good": "first_item = fruits[0]",
+      "explanation": "Array indexes start at 0, NOT 1! The first element is always at index 0."
+    }
+  ],
+  "guidedPractice": {
+    "prompt": "Access the second element of array `items = [\"A\", \"B\", \"C\"]`.",
+    "code": "second_element = items[____]",
+    "solution": "1"
+  },
+  "miniChallenge": "Create an array `scores = [85, 90, 95]`. Print the last score using index 2.",
+  "miniProject": {
+    "title": "High-Score Leaderboard Track",
+    "description": "Store player scores in an array, read the top score at index 0, and update the 2nd place score!",
+    "starterCode": "scores = [99, 88, 77]\nprint(\"1st Place Score:\", scores[0])\nscores[1] = 92\nprint(\"Updated Leaderboard:\", scores)",
+    "expectedOutput": "1st Place Score: 99\nUpdated Leaderboard: [99, 92, 77]"
+  },
+  "quiz": [
+    {
+      "question": "What is the index of the FIRST element in an array?",
+      "options": ["0", "1", "-1", "100"],
+      "correct": 0,
+      "explanation": "In computer science, array indexing starts at 0."
+    }
+  ],
+  "lessonSummary": [
+    "Arrays store elements in contiguous, side-by-side memory slots",
+    "Element indexing begins at index 0",
+    "Accessing any slot by index takes O(1) constant time",
+    "Used in leaderboards, shopping carts, and matrices"
+  ],
+  "bridgeToNextLesson": {
+    "nextTitle": "Linked Lists: The Treasure Hunt Paper Trail",
+    "text": "Now that you understand fixed arrays, let's learn about dynamic Linked Lists connected by pointers!"
+  }
+}

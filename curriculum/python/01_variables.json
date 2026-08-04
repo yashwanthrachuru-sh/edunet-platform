@@ -1,0 +1,101 @@
+{
+  "title": "Variables: Labeled Storage Boxes",
+  "learningObjectives": [
+    "Understand why computer programs need memory storage",
+    "Create and label variables using the equal sign (=)",
+    "Read, print, and update stored values"
+  ],
+  "realLifeStory": {
+    "title": "Alice's Moving Boxes",
+    "text": "Imagine you are packing your room into three cardboard boxes:\n- One box stores your name (\"Alice\")\n- One box stores your age (18)\n- One box stores your city (\"Hyderabad\")\n\nInstead of opening every box to find your age, you stick a bright label on the outside of each box!\n\nA variable in programming works exactly like a labeled storage box. Your computer places information inside the box, and you use the label name whenever you need that information."
+  },
+  "visualDiagramDescription": {
+    "type": "storage_boxes",
+    "description": "Three colored cardboard boxes with sticky note labels: 📦 name holding \"Alice\", 📦 age holding 18, 📦 city holding \"Hyderabad\"."
+  },
+  "interactiveWidgetDefinition": {
+    "type": "memory_inspector",
+    "config": {
+      "initialLabel": "age",
+      "initialValue": "18"
+    }
+  },
+  "stepByStepExplanation": "Creating a variable requires three parts: 1) The label name on the left, 2) The equal sign (=) which means 'store inside', and 3) The value on the right.",
+  "executionWalkthrough": [
+    {
+      "step": 1,
+      "title": "Create Storage Box",
+      "code": "age = 18",
+      "state": "Box [age] ➔ 18",
+      "explanation": "Python creates a storage box labeled 'age' and places 18 inside it."
+    },
+    {
+      "step": 2,
+      "title": "Read Box Value",
+      "code": "print(age)",
+      "state": "Box [age] ➔ 18",
+      "explanation": "Python looks at the label 'age', opens the box, reads 18, and displays 18 on the screen.",
+      "output": "18"
+    },
+    {
+      "step": 3,
+      "title": "Replace Stored Value",
+      "code": "age = 19",
+      "state": "Box [age] ➔ 19",
+      "explanation": "Python removes the old value (18) and places the new value (19) inside the box labeled 'age'."
+    }
+  ],
+  "commonMistakes": [
+    {
+      "bad": "student age = 18",
+      "good": "student_age = 18",
+      "explanation": "Variable label names cannot contain spaces! Use underscores (`student_age`) to connect words."
+    },
+    {
+      "bad": "18 = age",
+      "good": "age = 18",
+      "explanation": "The label name MUST go on the left side of `=`. The value MUST go on the right side."
+    }
+  ],
+  "guidedPractice": {
+    "prompt": "Create a variable named 'score' and store 100 inside it.",
+    "code": "____ = 100",
+    "solution": "score"
+  },
+  "miniChallenge": "Create two variables: `user_name` containing your name, and `user_score` containing 250. Print both variables.",
+  "miniProject": {
+    "title": "Student Identity Badge Generator",
+    "description": "Store your student name, age, and grade in three variables, then print your student ID card!",
+    "starterCode": "name = \"Alice\"\nage = 18\ngrade = \"A\"\n\nprint(\"=== STUDENT ID CARD ===\")\nprint(\"Name:\", name)\nprint(\"Age:\", age)\nprint(\"Grade:\", grade)",
+    "expectedOutput": "=== STUDENT ID CARD ===\nName: Alice\nAge: 18\nGrade: A"
+  },
+  "quiz": [
+    {
+      "question": "What does the equal sign (=) do in a variable assignment?",
+      "options": [
+        "It stores the value on the right into the box labeled on the left",
+        "It checks if two numbers are equal",
+        "It prints text to the screen",
+        "It deletes the variable"
+      ],
+      "correct": 0,
+      "explanation": "In programming, `=` means assignment. It takes the value on the right and stores it into the variable label on the left."
+    },
+    {
+      "question": "Which of the following is a valid variable label name?",
+      "options": ["user_score", "user score", "100score", "user-score"],
+      "correct": 0,
+      "explanation": "`user_score` is valid. Labels cannot have spaces, hyphens, or start with numbers."
+    }
+  ],
+  "lessonSummary": [
+    "A variable is a labeled storage container in computer memory",
+    "Syntax: label = value (label on left, value on right)",
+    "Labels cannot contain spaces or hyphens",
+    "Reassigning a variable replaces its previous value"
+  ],
+  "bridgeToNextLesson": {
+    "nextTitle": "Data Types: Strings vs Numbers",
+    "text": "Now that you know how variables store data, let's learn about the different types of contents you can put inside those boxes!"
+  }
+}

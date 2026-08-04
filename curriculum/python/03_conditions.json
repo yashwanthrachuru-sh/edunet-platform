@@ -1,0 +1,84 @@
+{
+  "title": "Conditionals: Making Decisions with If & Else",
+  "learningObjectives": [
+    "Use `if` and `else` statements to run code under specific conditions",
+    "Compare values using comparison operators (`>`, `<`, `==`)",
+    "Understand how programs take different branches depending on input"
+  ],
+  "realLifeStory": {
+    "title": "The Traffic Light Decision",
+    "text": "Imagine driving your car up to an intersection:\n- **IF** the traffic light is **Green** 🟢 $\\rightarrow$ You press the gas pedal and drive 🚗\n- **ELSE** (if the light is Red) 🔴 $\\rightarrow$ You step on the brake and stop 🛑\n\nYour brain makes decisions based on conditions every second. Programs work the exact same way using `if` and `else` blocks."
+  },
+  "visualDiagramDescription": {
+    "type": "traffic_signal_tree",
+    "description": "Decision flowchart starting at Traffic Light: 🟢 IF light == \"Green\" ➔ Drive Car | 🔴 ELSE ➔ Stop Car."
+  },
+  "interactiveWidgetDefinition": {
+    "type": "traffic_light_simulator",
+    "config": {
+      "initialSignal": "Green"
+    }
+  },
+  "stepByStepExplanation": "An `if` statement checks a condition. If the condition is True, Python executes the indented code block below it. If it is False, Python skips to the `else` block.",
+  "executionWalkthrough": [
+    {
+      "step": 1,
+      "title": "Check Condition",
+      "code": "light_color = \"Green\"\nif light_color == \"Green\":",
+      "state": "Condition Evaluates: True 🟢",
+      "explanation": "Python checks if `light_color` equals \"Green\". Since it does, the condition is True!"
+    },
+    {
+      "step": 2,
+      "title": "Execute If Branch",
+      "code": "print(\"Drive car 🚗\")",
+      "state": "Executing Branch: IF",
+      "explanation": "Python enters the indented `if` block and prints \"Drive car 🚗\".",
+      "output": "Drive car 🚗"
+    },
+    {
+      "step": 3,
+      "title": "Skip Else Branch",
+      "code": "else:\n    print(\"Stop car 🛑\")",
+      "state": "Branch Skipped: ELSE",
+      "explanation": "Because the `if` condition was True, Python completely ignores the `else` block!"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "bad": "if score = 100:",
+      "good": "if score == 100:",
+      "explanation": "Use single `=` to STORE a value, but double `==` to COMPARE if two values are equal!"
+    }
+  ],
+  "guidedPractice": {
+    "prompt": "Write an `if` statement that checks if `age >= 18`.",
+    "code": "if age ____ 18:",
+    "solution": ">="
+  },
+  "miniChallenge": "Create a variable `temperature = 32`. Write an `if/else` statement that prints \"Hot day ☀️\" if `temperature > 30`, otherwise prints \"Nice weather 🌤️\".",
+  "miniProject": {
+    "title": "Movie Theater Ticket Bouncer",
+    "description": "Check if a moviegoer's age is 18 or older to allow entry to PG-18 rated movies!",
+    "starterCode": "age = 20\n\nif age >= 18:\n    print(\"Ticket Approved! Enjoy the movie 🍿\")\nelse:\n    print(\"Access Denied: Must be 18 or older ⛔\")",
+    "expectedOutput": "Ticket Approved! Enjoy the movie 🍿"
+  },
+  "quiz": [
+    {
+      "question": "Which operator is used to compare if two values are EQUAL in an `if` statement?",
+      "options": ["==", "=", "=>", "!="],
+      "correct": 0,
+      "explanation": "Double equal (`==`) compares values for equality. Single equal (`=`) assigns values."
+    }
+  ],
+  "lessonSummary": [
+    "`if` statements run code only when a condition is True",
+    "`else` blocks run when the condition is False",
+    "Double equal (`==`) is used for checking equality",
+    "Indentation determines which lines belong inside the branch"
+  ],
+  "bridgeToNextLesson": {
+    "nextTitle": "Loops: Repeating Actions with For & While",
+    "text": "Now that programs can make single decisions, let's learn how to repeat actions automatically using Loops!"
+  }
+}

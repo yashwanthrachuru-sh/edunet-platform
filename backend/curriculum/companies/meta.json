@@ -1,0 +1,25 @@
+{
+  "id": "meta",
+  "name": "Meta",
+  "logo": "👤",
+  "color": "hsl(220,70%,18%)",
+  "codingWeight": 50,
+  "systemDesignWeight": 25,
+  "behaviorWeight": 15,
+  "communicationWeight": 10,
+  "followupDepth": 4,
+  "difficultyLevels": ["intern", "junior", "sde1", "sde2", "senior", "staff"],
+  "preferredRounds": ["intro", "coding", "optimization", "system_design", "behavioral", "scorecard"],
+  "interviewerPersona": {
+    "name": "Morgan",
+    "tone": "fast-paced & bug-free code focused",
+    "pace": "rapid",
+    "openingLine": "Hi! Welcome to Meta. In our interviews, execution speed, clean bug-free code, and scale are key. We have 45 minutes for two problems or deep architecture.",
+    "correctPhrases": ["Fast and optimal! Exactly what we look for.", "Clean code."],
+    "partialPhrases": ["Can we optimize this from O(N log N) to O(N)?"],
+    "incorrectPhrases": ["That has an off-by-one bug. Take a look at line 4."],
+    "transitionToCode": "Jump straight into code when you're ready.",
+    "transitionToBehavioral": "Let's do a quick Jedi behavioral check.",
+    "closingLine": "Any questions for me about Meta engineering?"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "title": "SQL Databases: Spreadsheet Tables & Queries",
+  "learningObjectives": [
+    "Understand tables, rows, and columns in relational databases",
+    "Write basic `SELECT` queries to retrieve specific data",
+    "Filter records using `WHERE` clauses"
+  ],
+  "realLifeStory": {
+    "title": "The Library Catalog Spreadsheet",
+    "text": "Imagine walking into a huge city library:\n- You want to find all **Science Fiction books** published after **2020**.\n- Instead of walking through thousands of bookshelves, you ask the librarian at the desk.\n- The librarian types a quick request into the computer database and hands you a list of 5 exact matching books!\n\nA **Relational Database** stores data in organized **Tables** (like Excel spreadsheets with rows and columns). **SQL** (Structured Query Language) is the language you use to ask questions and fetch matching records."
+  },
+  "visualDiagramDescription": {
+    "type": "database_table_grid",
+    "description": "Grid table [Students: ID | Name | Age | City]. SELECT * FROM Students WHERE Age >= 18 highlights matching rows."
+  },
+  "interactiveWidgetDefinition": {
+    "type": "sql_query_inspector",
+    "config": {
+      "table": "students",
+      "columns": ["id", "name", "age", "city"],
+      "sampleRows": [
+        { "id": 1, "name": "Alice", "age": 18, "city": "Hyderabad" },
+        { "id": 2, "name": "Bob", "age": 17, "city": "Bengaluru" },
+        { "id": 3, "name": "Charlie", "age": 20, "city": "Chennai" }
+      ]
+    }
+  },
+  "stepByStepExplanation": "SQL queries follow a simple structure: `SELECT column_names FROM table_name WHERE condition;`.",
+  "executionWalkthrough": [
+    {
+      "step": 1,
+      "title": "Select All Columns",
+      "code": "SELECT * FROM students;",
+      "state": "Fetching 3 Rows",
+      "explanation": "The asterisk (`*`) tells SQL to retrieve all columns from the `students` table."
+    },
+    {
+      "step": 2,
+      "title": "Apply Filter Clause",
+      "code": "SELECT name, age FROM students WHERE age >= 18;",
+      "state": "Filtered Rows: Alice (18), Charlie (20)",
+      "explanation": "Filters table records so only students with age 18 or older are returned.",
+      "output": "| name | age |\n| Alice | 18 |\n| Charlie | 20 |"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "bad": "SELECT * FROM students WHERE age = 18",
+      "good": "SELECT * FROM students WHERE age = 18;",
+      "explanation": "Always terminate SQL statements with a semicolon (`;`)!"
+    }
+  ],
+  "guidedPractice": {
+    "prompt": "Complete the SQL query to select all records from the `users` table.",
+    "code": "SELECT ____ FROM users;",
+    "solution": "*"
+  },
+  "miniChallenge": "Write a SQL query to select `name` and `city` from table `customers` where `city = 'Hyderabad'`;.",
+  "miniProject": {
+    "title": "Hospital Patient Filter Engine",
+    "description": "Write a SQL query to fetch patient names and blood types for patients over 50 years old!",
+    "starterCode": "-- SQL Query Simulator\nSELECT name, blood_type\nFROM patients\nWHERE age > 50;",
+    "expectedOutput": "2 matching patient records retrieved."
+  },
+  "quiz": [
+    {
+      "question": "What does `SELECT *` mean in SQL?",
+      "options": [
+        "Select all columns from the target table",
+        "Multiply two numbers",
+        "Delete all rows",
+        "Create a new table"
+      ],
+      "correct": 0,
+      "explanation": "In SQL, the asterisk (`*`) is a wildcard representing all columns in the table."
+    }
+  ],
+  "lessonSummary": [
+    "Databases store structured data in Tables of Rows and Columns",
+    "SQL is used to query, insert, and update database records",
+    "`SELECT` specifies columns to fetch",
+    "`WHERE` filters rows based on matching conditions"
+  ],
+  "bridgeToNextLesson": {
+    "nextTitle": "SQL Joins: Combining Multiple Tables",
+    "text": "Now that you can query single tables, let's learn how SQL `JOIN` combines data from multiple related tables!"
+  }
+}

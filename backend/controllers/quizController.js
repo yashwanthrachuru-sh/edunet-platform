@@ -3,6 +3,7 @@
 // ============================================================
 const db = require('../config/db');
 const crypto = require('crypto');
+const { CompletionService } = require('../services/progressEngine');
 
 // ── Helpers ──────────────────────────────────────────────────
 
@@ -71,13 +72,15 @@ const submitTopicQuiz = async (req, res) => {
 
     const qids = Object.keys(answers);
     const [questions] = await db.query(
-      `SELECT id, correct_option, explanation FROM lesson_quizzes WHERE id IN (?)`,
-      [qids]
+      `SELECT id, correct_option, explanation FROM lesson_quizzes WHERE id IN (${qids.map(() => '?').join(',')})`,
+      qids
     );
 
     let correct = 0;
     const results = questions.map(q => {
-      const isCorrect = answers[q.id] === q.correct_option;
+      const userAns = (answers[q.id] || answers[String(q.id)] || '').toString().trim().toUpperCase();
+      const correctOpt = (q.correct_option || '').toString().trim().toUpperCase();
+      const isCorrect = userAns.length > 0 && userAns === correctOpt;
       if (isCorrect) correct++;
       return {
         quiz_id: q.id,
@@ -89,14 +92,13 @@ const submitTopicQuiz = async (req, res) => {
 
     const total = questions.length;
     const score = total > 0 ? Math.round((correct / total) * 100) : 0;
+    const passed = score >= 70;
 
-    // Mark lesson complete in lesson_progress if they attempted/passed
-    await db.query(
-      `INSERT INTO lesson_progress (user_id, lesson_id, completed)
-       VALUES (?, ?, 1)
-       ON DUPLICATE KEY UPDATE completed = 1`,
-      [userId, lessonId]
-    );
+    // FIX: Only trigger lesson completion and cascading unlocks IF passed!
+    let completionData = null;
+    if (passed) {
+      completionData = await CompletionService.completeLesson(userId, lessonId);
+    }
 
     // Save score attempt in database results table for audit
     await db.query(
@@ -110,7 +112,9 @@ const submitTopicQuiz = async (req, res) => {
       score,
       correct,
       total,
-      results
+      passed,
+      results,
+      completion: completionData
     });
   } catch (err) {
     console.error('submitTopicQuiz error:', err);
@@ -233,7 +237,9 @@ const submitLevelAssessment = async (req, res) => {
     let correct = 0;
     const submittedAnswers = answers || {};
     const results = questions.map(q => {
-      const isCorrect = submittedAnswers[q.id] === q.correct_option;
+      const userAns = (submittedAnswers[q.id] || submittedAnswers[String(q.id)] || '').toString().trim().toUpperCase();
+      const correctOpt = (q.correct_option || '').toString().trim().toUpperCase();
+      const isCorrect = userAns.length > 0 && userAns === correctOpt;
       if (isCorrect) correct++;
       return {
         quiz_id: q.id,
@@ -400,7 +406,9 @@ const submitCertificationExam = async (req, res) => {
     let correct = 0;
     const submittedAnswers = answers || {};
     const results = questions.map(q => {
-      const isCorrect = submittedAnswers[q.id] === q.correct_option;
+      const userAns = (submittedAnswers[q.id] || submittedAnswers[String(q.id)] || '').toString().trim().toUpperCase();
+      const correctOpt = (q.correct_option || '').toString().trim().toUpperCase();
+      const isCorrect = userAns.length > 0 && userAns === correctOpt;
       if (isCorrect) correct++;
       return {
         quiz_id: q.id,

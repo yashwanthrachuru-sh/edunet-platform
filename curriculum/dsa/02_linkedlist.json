@@ -1,0 +1,93 @@
+{
+  "title": "Linked Lists: The Treasure Hunt Clue Trail",
+  "learningObjectives": [
+    "Understand nodes and pointer references",
+    "Traverse a singly linked list from Head to Tail",
+    "Compare Linked Lists vs Arrays for insertion and deletion"
+  ],
+  "realLifeStory": {
+    "title": "The Treasure Hunt Trail",
+    "text": "Imagine playing a birthday treasure hunt game:\n- You open **Clue #1** hidden under the sofa. It contains a message: \"The next clue is in the kitchen fridge!\"\n- You run to the fridge and find **Clue #2**. It says: \"The next clue is inside the treehouse!\"\n- You run to the treehouse and find **Clue #3**, which leads to the **Treasure**! 🎁\n\nNotice that the clues aren't lined up in a single room. They are scattered in different places, but each clue **points directly to the next clue**.\n\nThis is how a **Linked List** works. Each item (Node) holds data and a **Pointer** directing you to the next node."
+  },
+  "visualDiagramDescription": {
+    "type": "pointer_trail_nodes",
+    "description": "Trail of connected node boxes: [Clue 10 | Next ➔] -> [Clue 20 | Next ➔] -> [Clue 30 | NULL]."
+  },
+  "interactiveWidgetDefinition": {
+    "type": "linked_list_traverser",
+    "config": {
+      "nodes": [
+        { "val": "Clue #1", "next": "Clue #2" },
+        { "val": "Clue #2", "next": "Clue #3" },
+        { "val": "Clue #3", "next": "NULL" }
+      ]
+    }
+  },
+  "stepByStepExplanation": "A Linked List consists of **Nodes**. Each Node contains two parts: 1) The **Data** value, and 2) A pointer reference to the **Next Node** in memory.",
+  "executionWalkthrough": [
+    {
+      "step": 1,
+      "title": "Create Head Node",
+      "code": "head = Node(\"Clue #1\")",
+      "state": "Head Node ➔ [Clue #1 | Next: NULL]",
+      "explanation": "Creates the starting Head Node of the list."
+    },
+    {
+      "step": 2,
+      "title": "Link Second Node",
+      "code": "head.next = Node(\"Clue #2\")",
+      "state": "[Clue #1 | Next ➔] -> [Clue #2 | Next: NULL]",
+      "explanation": "Connects the `next` pointer of Clue #1 to point to Clue #2."
+    },
+    {
+      "step": 3,
+      "title": "Traverse List",
+      "code": "current = head\nwhile current:\n    print(current.data)\n    current = current.next",
+      "state": "Visited ➔ Clue #1, Clue #2",
+      "explanation": "Follows pointer trail until `current.next` reaches NULL.",
+      "output": "Clue #1\nClue #2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "bad": "node.next = node",
+      "good": "node.next = new_node",
+      "explanation": "Pointing a node back to itself creates an infinite circular loop bug!"
+    }
+  ],
+  "guidedPractice": {
+    "prompt": "What does the `next` pointer of the last node (Tail) point to?",
+    "code": "tail.next = ____",
+    "solution": "NULL"
+  },
+  "miniChallenge": "Create three connected nodes: `[10] -> [20] -> [30] -> NULL`. Print the data of the second node.",
+  "miniProject": {
+    "title": "Music Playlist Song Streamer",
+    "description": "Store playlist songs in a Linked List where each song points to the next track!",
+    "starterCode": "class SongNode:\n    def __init__(self, title):\n        self.title = title\n        self.next = None\n\nsong1 = SongNode('Bohemian Rhapsody')\nsong2 = SongNode('Hotel California')\nsong1.next = song2\n\nprint('Playing:', song1.title)\nprint('Next Up:', song1.next.title)",
+    "expectedOutput": "Playing: Bohemian Rhapsody\nNext Up: Hotel California"
+  },
+  "quiz": [
+    {
+      "question": "What two items does every Node in a singly Linked List store?",
+      "options": [
+        "Data payload and a pointer to the Next Node",
+        "Array index and CPU memory address",
+        "Variable label and SQL query string",
+        "File path and HTML tag"
+      ],
+      "correct": 0,
+      "explanation": "Each Linked List Node holds its data value and a pointer reference to the next node."
+    }
+  ],
+  "lessonSummary": [
+    "Linked Lists connect scattered memory nodes via pointers",
+    "The first node is called the Head, and the last is the Tail",
+    "The Tail node points to NULL indicating end of list",
+    "Used in Music Playlist queues and Undo clue trails"
+  ],
+  "bridgeToNextLesson": {
+    "nextTitle": "Stack Data Structure: The Cafeteria Plate Stack",
+    "text": "Now that you understand pointer connections, let's learn about LIFO Stack structures!"
+  }
+}

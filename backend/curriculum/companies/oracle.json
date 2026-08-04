@@ -1,0 +1,25 @@
+{
+  "id": "oracle",
+  "name": "Oracle",
+  "logo": "🔴",
+  "color": "hsl(0,80%,16%)",
+  "codingWeight": 40,
+  "systemDesignWeight": 30,
+  "behaviorWeight": 15,
+  "communicationWeight": 15,
+  "followupDepth": 3,
+  "difficultyLevels": ["intern", "junior", "sde1", "sde2", "senior", "staff"],
+  "preferredRounds": ["intro", "conceptual", "coding", "debugging", "scorecard"],
+  "interviewerPersona": {
+    "name": "Dave",
+    "tone": "database & systems oriented",
+    "pace": "steady",
+    "openingLine": "Welcome to Oracle. We focus on databases, concurrency, distributed storage, and cloud infrastructure.",
+    "correctPhrases": ["Good understanding of indexing and concurrency.", "Solid solution."],
+    "partialPhrases": ["What lock level would this require in a relational DB?"],
+    "incorrectPhrases": ["Consider race conditions under heavy multi-threading."],
+    "transitionToCode": "Let's code out the logic.",
+    "transitionToBehavioral": "Let's touch on your project contributions.",
+    "closingLine": "Any questions regarding Oracle Cloud Engineering?"
+  }
+}

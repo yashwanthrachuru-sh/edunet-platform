@@ -256,22 +256,50 @@ function exchangeCodeForToken(code) {
   });
 }
 
-// ── Simple XOR obfuscation for token storage (not production crypto) ─
+// ── AES-256-GCM Authenticated Encryption for token storage ─────
+const crypto = require('crypto');
+
 function simpleEncrypt(text, key) {
   if (!text) return null;
-  const keyStr = key || 'edunet_gh_key';
-  return Buffer.from(
-    text.split('').map((c, i) =>
-      c.charCodeAt(0) ^ keyStr.charCodeAt(i % keyStr.length)
-    )
-  ).toString('base64');
+  try {
+    const secretKey = crypto.scryptSync(key || process.env.JWT_SECRET || 'edunet_gh_key', 'edunet_salt', 32);
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv('aes-256-gcm', secretKey, iv);
+    let encrypted = cipher.update(text, 'utf8', 'hex');
+    encrypted += cipher.final('hex');
+    const authTag = cipher.getAuthTag().toString('hex');
+    return `aes256gcm:${iv.toString('hex')}:${authTag}:${encrypted}`;
+  } catch (err) {
+    console.error('[githubService] AES encryption error:', err.message);
+    return null;
+  }
 }
 
 function simpleDecrypt(encoded, key) {
   if (!encoded) return null;
-  const keyStr = key || 'edunet_gh_key';
-  const bytes = Buffer.from(encoded, 'base64');
-  return bytes.map((b, i) => b ^ keyStr.charCodeAt(i % keyStr.length)).reduce((s, c) => s + String.fromCharCode(c), '');
+  try {
+    if (encoded.startsWith('aes256gcm:')) {
+      const parts = encoded.split(':');
+      if (parts.length !== 4) return null;
+      const iv = Buffer.from(parts[1], 'hex');
+      const authTag = Buffer.from(parts[2], 'hex');
+      const encryptedText = parts[3];
+      const secretKey = crypto.scryptSync(key || process.env.JWT_SECRET || 'edunet_gh_key', 'edunet_salt', 32);
+      const decipher = crypto.createDecipheriv('aes-256-gcm', secretKey, iv);
+      decipher.setAuthTag(authTag);
+      let decrypted = decipher.update(encryptedText, 'hex', 'utf8');
+      decrypted += decipher.final('utf8');
+      return decrypted;
+    } else {
+      // Legacy XOR fallback for backwards compatibility
+      const keyStr = key || process.env.JWT_SECRET || 'edunet_gh_key';
+      const bytes = Buffer.from(encoded, 'base64');
+      return bytes.map((b, i) => b ^ keyStr.charCodeAt(i % keyStr.length)).reduce((s, c) => s + String.fromCharCode(c), '');
+    }
+  } catch (err) {
+    console.error('[githubService] Decryption error:', err.message);
+    return null;
+  }
 }
 
 // ── Check if OAuth is configured ──────────────────────────────

@@ -1,0 +1,110 @@
+{
+  "id": "dsa_03_stack",
+  "title": "Stack Data Structure (LIFO)",
+  "domain": "dsa",
+  "difficulty": "beginner",
+  "estimatedTime": 25,
+
+  "story": {
+    "title": "The Cafeteria Plate Stack",
+    "text": "Imagine eating in a cafeteria. After finishing your meal, you place your plate on top of the pile.\n\nEveryone does the same:\n- Plate 1 is placed at the bottom.\n- Plate 2 is placed on top of Plate 1.\n- Plate 3 is placed on top of Plate 2.\n\nWhen a cafeteria worker needs a plate, they take the **top plate** (Plate 3).\nNobody pulls out the bottom plate without removing the top plates first!\n\nThis is called **LIFO** (**L**ast-**I**n, **F**irst-**O**ut). The last plate added is the first plate removed.",
+    "illustrationType": "plate_stack"
+  },
+
+  "motivation": "Why do we need a Stack? Browser Back buttons, Text Editor Undo features (Ctrl+Z), and Function Call Stacks in programming languages are all powered by Stacks!",
+
+  "visualDiagram": {
+    "type": "stack_deck",
+    "nodes": [
+      { "label": "Plate 3 (TOP ➔ Pop First)", "highlight": true },
+      { "label": "Plate 2 (Middle)" },
+      { "label": "Plate 1 (Bottom ➔ Pushed First)" }
+    ]
+  },
+
+  "interactiveWidget": {
+    "type": "stack_push_pop",
+    "initialState": ["Plate 1", "Plate 2"]
+  },
+
+  "plainEnglish": "A Stack is a linear data structure that operates on a Last-In, First-Out (LIFO) order. You can only add items to the top (`Push`) or remove items from the top (`Pop`).",
+
+  "behindScenes": "Memory allocates sequential slots. A pointer called `top` keeps track of the index of the uppermost item.",
+
+  "executionSteps": [
+    {
+      "step": 1,
+      "title": "Push Item 10",
+      "code": "stack.push(10)",
+      "memory": "Stack Top ➔ [10]",
+      "explanation": "Value 10 is pushed onto the bottom of the stack deck."
+    },
+    {
+      "step": 2,
+      "title": "Push Item 20",
+      "code": "stack.push(20)",
+      "memory": "Stack Deck ➔ [20 (Top), 10]",
+      "explanation": "Value 20 is pushed onto the top of 10."
+    },
+    {
+      "step": 3,
+      "title": "Pop Top Item",
+      "code": "item = stack.pop()",
+      "memory": "Stack Top ➔ [10]",
+      "explanation": "Removes and returns top value (20) following LIFO order.",
+      "output": "20"
+    }
+  ],
+
+  "mistakes": [
+    {
+      "bad": "stack.remove_bottom_item()",
+      "good": "top_item = stack.pop()",
+      "explanation": "In a Stack, you cannot remove middle or bottom items directly without popping all top items first!"
+    }
+  ],
+
+  "practice": {
+    "type": "fill_in_the_blank",
+    "prompt": "Complete the statement to add an item to the top of the stack.",
+    "code": "stack.____(42)",
+    "solution": "push"
+  },
+
+  "miniProject": {
+    "title": "Build a Browser Back Button Simulator",
+    "description": "Use a Stack to store visited URLs. When the user clicks Back, pop the top URL from the stack!",
+    "starterCode": "class BrowserHistory:\n    def __init__(self):\n        self.stack = []\n    def visit(self, url):\n        self.stack.append(url)\n    def back(self):\n        if self.stack:\n            return self.stack.pop()\n        return 'No history'\n\nbrowser = BrowserHistory()\nbrowser.visit('google.com')\nbrowser.visit('github.com')\nprint('Clicked Back:', browser.back())",
+    "expectedOutput": "Clicked Back: github.com"
+  },
+
+  "quiz": [
+    {
+      "id": 1,
+      "question": "Which principle does a Stack data structure follow?",
+      "options": ["LIFO (Last-In, First-Out)", "FIFO (First-In, First-Out)", "Random Access", "Sorted Access"],
+      "correct": 0,
+      "explanation": "A Stack follows LIFO (Last-In, First-Out). The item added last is on top and removed first."
+    },
+    {
+      "id": 2,
+      "question": "Which real-world application uses a Stack data structure?",
+      "options": ["Browser Back button history", "Printer queue", "Hospital emergency room queue", "Shopping cart checkout line"],
+      "correct": 0,
+      "explanation": "Browser Back history uses a Stack because your most recently visited page is on top and popped when you click Back."
+    }
+  ],
+
+  "summary": [
+    "A Stack operates on LIFO (Last-In, First-Out) order",
+    "Push adds an item to the top of the stack",
+    "Pop removes the top item from the stack",
+    "Used in Undo history (Ctrl+Z) and Browser Back buttons"
+  ],
+
+  "nextLesson": {
+    "id": "dsa_04_queue",
+    "title": "Queue Data Structure (FIFO)",
+    "bridge": "Now that you understand Stacks (LIFO), you're ready to learn Queues (FIFO)!"
+  }
+}

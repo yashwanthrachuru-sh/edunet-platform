@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EduNetLessonContentSchema",
+  "type": "object",
+  "required": ["title", "topicCategory", "story", "concept", "executionSteps"],
+  "properties": {
+    "title": { "type": "string" },
+    "topicCategory": {
+      "type": "string",
+      "enum": [
+        "variables", "conditions", "loops", "functions", "arrays",
+        "stack", "queue", "linked_list", "trees", "graphs",
+        "searching", "sorting", "recursion", "dynamic_programming",
+        "database", "sql", "os", "networking", "web_api", "machine_learning"
+      ]
+    },
+    "story": {
+      "type": "object",
+      "required": ["title", "analogyText"],
+      "properties": {
+        "title": { "type": "string" },
+        "analogyText": { "type": "string" },
+        "illustrationType": { "type": "string" }
+      }
+    },
+    "concept": {
+      "type": "object",
+      "required": ["whatIsIt", "whyNeedIt"],
+      "properties": {
+        "whatIsIt": { "type": "string" },
+        "whyNeedIt": { "type": "string" },
+        "behindTheScenes": { "type": "string" }
+      }
+    },
+    "executionSteps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["step", "title", "code", "explanation"],
+        "properties": {
+          "step": { "type": "integer" },
+          "title": { "type": "string" },
+          "code": { "type": "string" },
+          "memory": { "type": ["string", "object"] },
+          "explanation": { "type": "string" },
+          "output": { "type": "string" }
+        }
+      }
+    },
+    "commonMistakes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["bad", "good", "explanation"],
+        "properties": {
+          "bad": { "type": "string" },
+          "good": { "type": "string" },
+          "explanation": { "type": "string" }
+        }
+      }
+    },
+    "practice": {
+      "type": "object",
+      "properties": {
+        "fillInTheBlank": { "type": "object" },
+        "singleLineCode": { "type": "object" },
+        "miniProject": { "type": "object" }
+      }
+    }
+  }
+}

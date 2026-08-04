@@ -1,0 +1,85 @@
+{
+  "title": "Binary Search: Guessing a Number 1 to 100",
+  "learningObjectives": [
+    "Understand the divide-and-conquer binary search strategy",
+    "Search sorted arrays in logarithmic time $O(\\log N)$",
+    "Halve the search space on every iteration"
+  ],
+  "realLifeStory": {
+    "title": "The Number Guessing Game",
+    "text": "Imagine playing a guessing game: I choose a secret number between 1 and 100.\n- If you guess **1**, **2**, **3** one-by-one (Linear Search), it could take up to **100 guesses**!\n\nInstead, you use a smarter strategy:\n- You guess **50** 🎯 $\\rightarrow$ I say: \"Too High!\"\n- Now you know the number MUST be between 1 and 49! You just eliminated **50 wrong numbers in one single guess**!\n- Next you guess **25** 🎯 $\\rightarrow$ I say: \"Too Low!\"\n- Next you guess **37** 🎯 $\\rightarrow$ I say: **\"Correct!\"**\n\nBy halving the range each time, you found the secret number in just **3 guesses**! This is **Binary Search**."
+  },
+  "visualDiagramDescription": {
+    "type": "range_halving_bar",
+    "description": "Number scale 1................50................100. Guess 50 ➔ Cut upper half ➔ Search 1..49."
+  },
+  "interactiveWidgetDefinition": {
+    "type": "binary_search_guesser",
+    "config": {
+      "targetNumber": 37,
+      "range": [1, 100]
+    }
+  },
+  "stepByStepExplanation": "Binary Search requires a **sorted array**. It compares the target value to the middle element of the array. If they don't match, the half in which the target cannot lie is eliminated.",
+  "executionWalkthrough": [
+    {
+      "step": 1,
+      "title": "Calculate Midpoint",
+      "code": "low = 0, high = len(arr) - 1\nmid = (low + high) // 2",
+      "state": "Mid Index ➔ 50",
+      "explanation": "Calculates midpoint index 50 of range 1..100."
+    },
+    {
+      "step": 2,
+      "title": "Target is Smaller (Eliminate Upper Half)",
+      "code": "if arr[mid] > target:\n    high = mid - 1",
+      "state": "New Range ➔ 1..49",
+      "explanation": "Because 50 > 37, discards all numbers above 50."
+    },
+    {
+      "step": 3,
+      "title": "Match Target at Midpoint",
+      "code": "elif arr[mid] == target:\n    return mid",
+      "state": "Found Match ➔ 37",
+      "explanation": "Matches target number 37 in logarithmic $O(\\log N)$ time!",
+      "output": "Found at index 36"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "bad": "binary_search(unsorted_array, target)",
+      "good": "binary_search(sorted_array, target)",
+      "explanation": "Binary Search ONLY works on arrays that are already SORTED!"
+    }
+  ],
+  "guidedPractice": {
+    "prompt": "What is the time complexity of Binary Search on a sorted array of N elements?",
+    "code": "complexity = 'O(____)'",
+    "solution": "log N"
+  },
+  "miniChallenge": "Use binary search logic to find target 7 in sorted array `[1, 3, 5, 7, 9]`.",
+  "miniProject": {
+    "title": "Dictionary Word Lookup Engine",
+    "description": "Find target word in sorted dictionary array using binary search!",
+    "starterCode": "words = ['apple', 'banana', 'cherry', 'date', 'elderberry']\ntarget = 'cherry'\n\ndef search_dict(arr, t):\n    low, high = 0, len(arr) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if arr[mid] == t:\n            return mid\n        elif arr[mid] < t:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n\nprint('Found index:', search_dict(words, target))",
+    "expectedOutput": "Found index: 2"
+  },
+  "quiz": [
+    {
+      "question": "What is the maximum number of guesses Binary Search takes to find an item in a sorted array of 1,000,000 items?",
+      "options": ["About 20 guesses", "1,000,000 guesses", "500,000 guesses", "1,000 guesses"],
+      "correct": 0,
+      "explanation": "$\\log_2(1,000,000) \\approx 20$. Binary Search finds any item in 1 Million elements in at most 20 steps!"
+    }
+  ],
+  "lessonSummary": [
+    "Binary Search requires an ALREADY SORTED array",
+    "Halves the remaining search space on every iteration",
+    "Operates in $O(\\log N)$ logarithmic time",
+    "Used in database indexes, dictionary lookups, and auto-complete"
+  ],
+  "bridgeToNextLesson": {
+    "nextTitle": "Merge Sort: Sorting Playing Cards with Divide & Conquer",
+    "text": "Since Binary Search requires sorted arrays, let's learn how Merge Sort sorts data in $O(N \\log N)$ time!"
+  }
+}

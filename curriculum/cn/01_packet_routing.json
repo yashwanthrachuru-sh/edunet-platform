@@ -1,0 +1,91 @@
+{
+  "title": "Computer Networks: Packets & Router Pipelines",
+  "learningObjectives": [
+    "Understand IP addresses, data packets, and network routers",
+    "Trace how data travels across the internet from client to server",
+    "Distinguish between TCP (reliable) and UDP (fast) transport protocols"
+  ],
+  "realLifeStory": {
+    "title": "The International Postal Service",
+    "text": "Imagine sending a large 500-page book to a friend living across the world:\n- Instead of mailing a huge heavy crate in one piece, you split the book into **10 envelope packets** ✉️.\n- You write your friend's **destination address** (**Target IP Address**) on every envelope.\n- Each post office along the way (**Network Router**) inspects the envelope address and forwards it to the next post office on the fastest route.\n- Your friend receives all 10 envelopes and reassembles the 500-page book in order!\n\nThis is how the **Internet** works. Everything you watch or download is broken into small **Data Packets** routed across global routers."
+  },
+  "visualDiagramDescription": {
+    "type": "packet_router_pipeline",
+    "description": "Network map: [Laptop Client] ➔ (Outbound Packet) ➔ [Router IP: 192.168.1.1] ➔ [Global Server]."
+  },
+  "interactiveWidgetDefinition": {
+    "type": "packet_routing_animator",
+    "config": {
+      "senderIP": "192.168.1.5",
+      "targetIP": "142.250.190.46",
+      "packets": 3
+    }
+  },
+  "stepByStepExplanation": "The internet uses packet switching. Large files are split into small packets (typically ~1500 bytes). Each packet contains headers specifying Source IP, Destination IP, Sequence Number, and Data Payload.",
+  "executionWalkthrough": [
+    {
+      "step": 1,
+      "title": "Construct Data Packet",
+      "code": "packet = Packet(src=\"192.168.1.5\", dst=\"142.250.190.46\", payload=\"GET /index.html\")",
+      "state": "Packet Header: IP 142.250.190.46",
+      "explanation": "Client constructs packet specifying target web server IP."
+    },
+    {
+      "step": 2,
+      "title": "Forward Through Router",
+      "code": "router.forward(packet)",
+      "state": "Hops: Router #1 ➔ Router #2 ➔ Server Gateway",
+      "explanation": "Routers inspect packet headers and forward along optimal path."
+    },
+    {
+      "step": 3,
+      "title": "Server Reassembly & Response",
+      "code": "server.receive(packet)",
+      "state": "Status: 200 OK Response Packet Sent",
+      "explanation": "Server receives packet and returns 200 OK HTML payload response.",
+      "output": "HTML Webpage Rendered"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "bad": "packet.send_without_destination_ip()",
+      "good": "packet.set_destination_ip(\"142.250.190.46\")",
+      "explanation": "Routers cannot route packets without a valid destination IP address!"
+    }
+  ],
+  "guidedPractice": {
+    "prompt": "What is the unique numerical address assigned to every device on a network?",
+    "code": "address_type = '____ Address'",
+    "solution": "IP"
+  },
+  "miniChallenge": "Trace the path of 3 data packets traveling from your phone to a video streaming server.",
+  "miniProject": {
+    "title": "Ping Network Latency Tracker",
+    "description": "Simulate sending a ping request to a server IP address and calculate round-trip latency time!",
+    "starterCode": "import time\n\ndef ping(ip):\n    start = time.time()\n    print(f'Sending ICMP Echo Packet to {ip}...')\n    time.sleep(0.05) # simulate transmission\n    return round((time.time() - start) * 1000, 2)\n\nprint('Latency:', ping('8.8.8.8'), 'ms')",
+    "expectedOutput": "Sending ICMP Echo Packet to 8.8.8.8...\nLatency: 50.0 ms"
+  },
+  "quiz": [
+    {
+      "question": "What is a data packet on the internet?",
+      "options": [
+        "A small chunk of a larger file containing data payload and IP routing headers",
+        "A hardware cable",
+        "A CSS style file",
+        "A hard drive partition"
+      ],
+      "correct": 0,
+      "explanation": "Packets are small chunks of data sent independently across network routers."
+    }
+  ],
+  "lessonSummary": [
+    "Files are split into small Data Packets for transmission across the internet",
+    "IP addresses specify sender and recipient locations",
+    "Routers forward packets across optimal network hops",
+    "TCP ensures packets are reassembled reliably in order"
+  ],
+  "bridgeToNextLesson": {
+    "nextTitle": "Web APIs & HTTP Client-Server Requests",
+    "text": "Now that you understand network routing, let's learn how Web APIs use HTTP GET and POST requests!"
+  }
+}

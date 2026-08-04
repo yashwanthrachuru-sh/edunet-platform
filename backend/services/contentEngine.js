@@ -461,6 +461,8 @@ function normalizeRevision(rawRevision, context = '') {
   };
 }
 
+const curriculumLoader = require('./curriculumLoader');
+
 function enrichLesson(lesson) {
   if (!lesson) return lesson;
 
@@ -470,7 +472,99 @@ function enrichLesson(lesson) {
   const roadmapId = lesson.roadmap_id || 'python';
   const context = `Lesson "${title}" (Module: "${moduleName}", Language: "${lang}", Roadmap: "${roadmapId}")`;
 
+  // Check for handcrafted authored curriculum JSON file
+  const authored = curriculumLoader.getCurriculumForLesson(title, lesson.id, roadmapId);
+  if (authored) {
+    lesson.authored_curriculum = authored;
+    lesson.title = authored.title || lesson.title;
+    
+    // Map authored JSON fields directly into lesson structure
+    const storyObj = authored.realLifeStory || authored.story || {};
+    const storyText = typeof storyObj === 'string' ? storyObj : (storyObj.text || '');
+    const storyTitle = typeof storyObj === 'object' ? (storyObj.title || '') : '';
+
+    const vizObj = authored.visualDiagramDescription || authored.visualDiagram || {};
+    const vizText = typeof vizObj === 'string' ? vizObj : (vizObj.description || '');
+
+    const execSteps = authored.executionWalkthrough || authored.executionSteps || [];
+    const mistakesList = authored.commonMistakes || authored.mistakes || [];
+
+    lesson.beginner = {
+      curiosityQuestion    : storyTitle || authored.title,
+      whyExists            : authored.motivation || '',
+      problemItSolves      : authored.motivation || '',
+      withoutVariables     : '',
+      whereUsed            : authored.motivation || '',
+      realWorldAnalogy     : storyText,
+      simpleExplanation    : authored.plainEnglish || authored.stepByStepExplanation || '',
+      syntaxExplanation    : authored.stepByStepExplanation || '',
+      examples             : [{ title: authored.title, code: execSteps[0]?.code || '', explanation: authored.stepByStepExplanation || '' }],
+      visualDiagram        : vizText,
+      memoryDiagram        : { stack: [], heap: [] },
+      stepByStep           : execSteps.map(s => ({ step: s.step || 1, line: s.code || s.line || '', desc: `${s.title || 'Step'}: ${s.explanation || s.desc || ''}` })),
+      namingRules          : [],
+      commonMistakes       : mistakesList.map(m => ({ mistake: m.bad || m.mistake || '', wrong: m.bad || m.wrong || '', right: m.good || m.right || '', why: m.explanation || m.why || '' }))
+    };
+
+    lesson.practice = {
+      easy: (authored.guidedPractice || authored.practice) ? {
+        title: (authored.guidedPractice?.prompt || authored.practice?.prompt || authored.practice?.problem || 'Guided Practice'),
+        problem: (authored.guidedPractice?.prompt || authored.practice?.prompt || authored.practice?.problem || ''),
+        starterCode: (authored.guidedPractice?.code || authored.practice?.code || ''),
+        solution: (authored.guidedPractice?.solution || authored.practice?.solution || '')
+      } : null,
+      medium: authored.miniChallenge ? { title: 'Mini Challenge', problem: typeof authored.miniChallenge === 'string' ? authored.miniChallenge : (authored.miniChallenge.problem || ''), starterCode: '', solution: '' } : null,
+      hard: null,
+      debugging: null
+    };
+
+
+    lesson.project = authored.miniProject ? {
+      title: authored.miniProject.title || 'Mini Project',
+      tagline: 'Lesson Practical Application',
+      description: authored.miniProject.description || '',
+      learningGoals: authored.learningObjectives || [],
+      requirements: [authored.miniProject.description || 'Complete the project task.'],
+      starterCode: authored.miniProject.starterCode || '',
+      solution: authored.miniProject.starterCode || '',
+      solutionExpl: '',
+      expectedOutput: authored.miniProject.expectedOutput || '',
+      extensions: []
+    } : { title: 'Mini Project', tagline: '', description: '', learningGoals: [], requirements: [], starterCode: '', solution: '', solutionExpl: '', expectedOutput: '', extensions: [] };
+
+    if (authored.quiz && Array.isArray(authored.quiz)) {
+      lesson.quiz = {
+        mcqs: authored.quiz.map((q, idx) => ({
+          id: idx + 1,
+          question: q.question,
+          options: q.options || [],
+          answer: String(q.options?.[q.correct] || q.options?.[0] || ''),
+          explanation: q.explanation || '',
+          difficulty: 'medium'
+        })),
+        checkpoints: []
+      };
+    }
+
+    const summaryList = authored.lessonSummary || authored.summary || [];
+    if (summaryList.length) {
+      lesson.revision = {
+        summary: summaryList.join(' • '),
+        oneLineSummary: summaryList[0] || '',
+        keyTakeaways: summaryList,
+        memoryTricks: [],
+        commonErrors: [],
+        preInterviewChecklist: [],
+        nextTopics: authored.bridgeToNextLesson || authored.nextLesson ? [{ title: (authored.bridgeToNextLesson?.nextTitle || authored.nextLesson?.title || ''), whyNext: (authored.bridgeToNextLesson?.text || authored.nextLesson?.bridge || '') }] : []
+      };
+    }
+
+    return lesson;
+  }
+
+
   let resolved = conceptEngine.getConceptContent(title, moduleName, lang, roadmapId);
+
   if (!resolved) {
     resolved = {
       schemaVersion: '2.0',

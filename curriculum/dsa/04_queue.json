@@ -1,0 +1,110 @@
+{
+  "id": "dsa_04_queue",
+  "title": "Queue Data Structure (FIFO)",
+  "domain": "dsa",
+  "difficulty": "beginner",
+  "estimatedTime": 25,
+
+  "story": {
+    "title": "The Movie Ticket Counter Line",
+    "text": "Imagine standing in line at a movie ticket counter:\n- Alice arrives first and stands at the front of the line.\n- Bob arrives second and joins behind Alice.\n- Charlie arrives third and joins behind Bob.\n\nWhen the ticket counter opens, **Alice is served first** because she arrived first!\n\nThis is called **FIFO** (**F**irst-**I**n, **F**irst-**O**ut). The first person to enter the queue is the first person to leave.",
+    "illustrationType": "ticket_queue"
+  },
+
+  "motivation": "Why do we need a Queue? Printer job queues, customer support waiting lines, and web server request processors rely on Queues to serve requests fairly in order of arrival!",
+
+  "visualDiagram": {
+    "type": "queue_line",
+    "nodes": [
+      { "label": "FRONT (Dequeue First): Alice", "highlight": true },
+      { "label": "MIDDLE: Bob" },
+      { "label": "REAR (Enqueue Here): Charlie" }
+    ]
+  },
+
+  "interactiveWidget": {
+    "type": "queue_line_widget",
+    "initialState": ["Alice", "Bob"]
+  },
+
+  "plainEnglish": "A Queue is a linear data structure that operates on a First-In, First-Out (FIFO) order. You add items to the back (`Enqueue`) and remove items from the front (`Dequeue`).",
+
+  "behindScenes": "Memory uses two pointer references: `front` points to the head element to be served next, while `rear` points to where new elements enter.",
+
+  "executionSteps": [
+    {
+      "step": 1,
+      "title": "Enqueue Alice",
+      "code": "queue.enqueue('Alice')",
+      "memory": "Queue Front ➔ ['Alice']",
+      "explanation": "Alice enters the ticket counter line."
+    },
+    {
+      "step": 2,
+      "title": "Enqueue Bob",
+      "code": "queue.enqueue('Bob')",
+      "memory": "Queue ➔ ['Alice' (Front), 'Bob' (Rear)]",
+      "explanation": "Bob joins the line behind Alice."
+    },
+    {
+      "step": 3,
+      "title": "Dequeue Front Item",
+      "code": "person = queue.dequeue()",
+      "memory": "Queue Front ➔ ['Bob']",
+      "explanation": "Alice at the front is served first following FIFO order.",
+      "output": "Alice"
+    }
+  ],
+
+  "mistakes": [
+    {
+      "bad": "queue.serve_rear_person()",
+      "good": "front_person = queue.dequeue()",
+      "explanation": "In a fair Queue (FIFO), items at the rear must wait their turn until all preceding items in front leave!"
+    }
+  ],
+
+  "practice": {
+    "type": "fill_in_the_blank",
+    "prompt": "Complete the statement to add an item to the rear of the queue.",
+    "code": "queue.____('Charlie')",
+    "solution": "enqueue"
+  },
+
+  "miniProject": {
+    "title": "Build a Printer Job Queue Simulator",
+    "description": "Create a queue that receives print requests from multiple computers and prints them in order of arrival!",
+    "starterCode": "class PrinterQueue:\n    def __init__(self):\n        self.queue = []\n    def add_doc(self, name):\n        self.queue.append(name)\n    def print_next(self):\n        if self.queue:\n            return self.queue.pop(0)\n        return 'Queue empty'\n\nprinter = PrinterQueue()\nprinter.add_doc('Resume.pdf')\nprinter.add_doc('Report.docx')\nprint('Printing:', printer.print_next())",
+    "expectedOutput": "Printing: Resume.pdf"
+  },
+
+  "quiz": [
+    {
+      "id": 1,
+      "question": "Which ordering principle does a Queue data structure follow?",
+      "options": ["FIFO (First-In, First-Out)", "LIFO (Last-In, First-Out)", "Random Order", "Highest Value First"],
+      "correct": 0,
+      "explanation": "A Queue operates on FIFO (First-In, First-Out). The item that enters first leaves first."
+    },
+    {
+      "id": 2,
+      "question": "What happens during a Dequeue operation?",
+      "options": ["The item at the front of the queue is removed", "An item is added to the back", "The queue is reversed", "The middle item is deleted"],
+      "correct": 0,
+      "explanation": "Dequeue removes and returns the element at the front of the queue."
+    }
+  ],
+
+  "summary": [
+    "A Queue operates on FIFO (First-In, First-Out) order",
+    "Enqueue adds an item to the rear",
+    "Dequeue removes the item at the front",
+    "Used in Printer queues, Customer support lines, and Web server request pools"
+  ],
+
+  "nextLesson": {
+    "id": "dsa_05_trees",
+    "title": "Trees & Hierarchical Data",
+    "bridge": "Now that you understand linear data structures (Stack & Queue), you're ready to explore hierarchical structures (Trees)!"
+  }
+}

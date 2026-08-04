@@ -19,7 +19,7 @@ const poolConfig = {
   database: process.env.DB_NAME || 'edunet',
   waitForConnections: true,   // Queue queries if all connections are busy
   connectionLimit: 10,     // Maximum simultaneous connections
-  queueLimit: 0,      // Unlimited queue (0 = no limit)
+  queueLimit: 100,    // Cap queued connection requests to prevent memory exhaustion (0 -> 100)
   timezone: '+00:00', // Store timestamps in UTC
   connectTimeout: 10000,  // 10 seconds connection timeout
   enableKeepAlive: true,   // Keep TCP connection alive

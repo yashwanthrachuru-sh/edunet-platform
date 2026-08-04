@@ -1,0 +1,97 @@
+{
+  "id": "dsa_05_trees",
+  "title": "Trees & Hierarchical Data",
+  "domain": "dsa",
+  "difficulty": "intermediate",
+  "estimatedTime": 30,
+
+  "story": {
+    "title": "The Company Organization Chart",
+    "text": "Imagine a company's leadership hierarchy:\n- At the top sits the **CEO** (the **Root Node**).\n- Under the CEO are two Vice Presidents (**Manager A** and **Manager B**).\n- Under Manager A are developers and designers (**Leaf Nodes**).\n\nUnlike lists or arrays that go in a straight line, a **Tree** organizes data in branches and levels!",
+    "illustrationType": "company_hierarchy"
+  },
+
+  "motivation": "Why do we need Trees? Computer file folders (`C:\\Users\\Documents`), HTML DOM trees in browsers, and High-Speed Database Indexes (B-Trees) are all structured as Trees!",
+
+  "visualDiagram": {
+    "type": "tree_org_chart",
+    "nodes": [
+      { "label": "ROOT: CEO", "highlight": true },
+      { "label": "Left Child: Manager A" },
+      { "label": "Right Child: Manager B" }
+    ]
+  },
+
+  "plainEnglish": "A Tree is a non-linear data structure consisting of nodes connected by edges. It starts at a single Root Node and branches out into parent-child relationships.",
+
+  "behindScenes": "Each Tree Node contains a data payload and pointers to child nodes (e.g. `left` and `right` child references).",
+
+  "executionSteps": [
+    {
+      "step": 1,
+      "title": "Create Root Node",
+      "code": "root = TreeNode('CEO')",
+      "memory": "Tree Root ➔ 'CEO'",
+      "explanation": "Allocates the top-level Root Node of the hierarchy."
+    },
+    {
+      "step": 2,
+      "title": "Attach Left Child Branch",
+      "code": "root.left = TreeNode('Manager A')",
+      "memory": "Tree ➔ CEO -> Left: Manager A",
+      "explanation": "Attaches Manager A as the left child under root."
+    },
+    {
+      "step": 3,
+      "title": "Attach Right Child Branch",
+      "code": "root.right = TreeNode('Manager B')",
+      "memory": "Tree ➔ CEO -> Right: Manager B",
+      "explanation": "Attaches Manager B as the right child under root."
+    }
+  ],
+
+  "mistakes": [
+    {
+      "bad": "child.parent = node1; child.parent = node2;",
+      "good": "child.parent = single_parent_node",
+      "explanation": "In a valid Tree structure, every child node MUST have exactly ONE parent node!"
+    }
+  ],
+
+  "practice": {
+    "type": "fill_in_the_blank",
+    "prompt": "What is the topmost node of a Tree called?",
+    "code": "topmost_node = '____'",
+    "solution": "Root"
+  },
+
+  "miniProject": {
+    "title": "Build a File Directory Explorer",
+    "description": "Build a simple Tree representing folders and files (`Documents/Projects/app.py`).",
+    "starterCode": "class Folder:\n    def __init__(self, name):\n        self.name = name\n        self.children = []\n    def add_child(self, child):\n        self.children.append(child)\n\nroot = Folder('Documents')\nprojects = Folder('Projects')\nroot.add_child(projects)\nprint('Root contains:', [c.name for c in root.children])",
+    "expectedOutput": "Root contains: ['Projects']"
+  },
+
+  "quiz": [
+    {
+      "id": 1,
+      "question": "What is a node with no children called in a Tree?",
+      "options": ["Leaf Node", "Root Node", "Parent Node", "Branch Node"],
+      "correct": 0,
+      "explanation": "A node with zero children at the end of a branch is called a Leaf Node."
+    }
+  ],
+
+  "summary": [
+    "Trees organize data in parent-child hierarchies",
+    "The single topmost node is called the Root Node",
+    "Nodes with no children are called Leaf Nodes",
+    "Used in File Systems, HTML DOM, and Database Indexes"
+  ],
+
+  "nextLesson": {
+    "id": "dsa_06_graphs",
+    "title": "Graphs & Network Networks",
+    "bridge": "Now that you understand Trees, you're ready to explore Graphs (networks with interconnecting cycles)!"
+  }
+}

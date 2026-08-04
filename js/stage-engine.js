@@ -226,10 +226,12 @@ window.StageEngine = (function () {
       this.save();
     }
 
-    // ── Set quiz result ────────────────────────────────────
+    // ── Set quiz result ────────────────────────────────────────
     setQuizScore(score) {
       this.quizScore  = score;
-      this.quizPassed = typeof score === 'number' && score >= 80;
+      // FIX (Bug #4): Unified pass threshold = 70% across all systems.
+      // Previously 80% here vs 70% in quiz-manager.js and backend.
+      this.quizPassed = typeof score === 'number' && score >= 70;
       this.save();
     }
 

@@ -393,12 +393,13 @@ exports.completeModule = async (req, res) => {
       ON DUPLICATE KEY UPDATE completed = 1, challenge_done = GREATEST(challenge_done, ?)
     `, [req.user.id, mid, mod.roadmap_id, challenge_done ? 1 : 0, challenge_done ? 1 : 0]);
 
-    // Grant XP
+    // FIX (Bug #5): Use XPService for idempotent XP award, not raw SQL UPDATE.
+    // Raw UPDATE bypasses xp_ledger deduplication, causing double-XP when
+    // completeLesson (via lesson progress) and completeModule both fire.
     const xp = mod.xp_reward + (challenge_done ? 150 : 0);
-    await db.query(
-      `UPDATE users SET xp = xp + ?, level = FLOOR((xp + ?) / 500) + 1 WHERE id = ?`,
-      [xp, xp, req.user.id]
-    );
+    if (xp > 0) {
+      await XPService.awardXP(req.user.id, xp, `module_${mid}_complete`);
+    }
 
     // Check if roadmap is complete → generate certificate
     const [[totalMods]] = await db.query(
@@ -732,75 +733,113 @@ exports.getUserCertificates = async (req, res) => {
 };
 
 async function syncLessonQuizzes(lessonId, lesson) {
-  // Check existing quizzes in DB
-  const [quizzes] = await db.query(`SELECT * FROM lesson_quizzes WHERE lesson_id = ?`, [lessonId]);
-  
-  let isGeneric = false;
-  if (quizzes.length === 0) {
-    isGeneric = true;
-  } else {
-    for (const q of quizzes) {
-      const qText = q.question || '';
-      if (
-        qText.includes("What is the primary concept behind") ||
-        qText.includes("Which of the following is considered a best practice for") ||
-        qText.includes("What common mistake happens with") ||
-        qText.includes("always runs in linear time.") ||
-        qText.includes("How does the runtime stack handle calls to") ||
-        qText.includes("What is the primary architectural goal of")
-      ) {
-        isGeneric = true;
-        break;
+  // If authored curriculum JSON is attached, use its authored quiz directly
+  const authoredQuiz = lesson.authored_curriculum?.quiz || lesson.quiz?.mcqs;
+  if (authoredQuiz && Array.isArray(authoredQuiz) && authoredQuiz.length > 0) {
+    await db.query(`DELETE FROM lesson_quizzes WHERE lesson_id = ?`, [lessonId]);
+    // ── FIX (Bug #1 & #7): Map correct answer to letter 'A'/'B'/'C'/'D'
+    // Previously stored full option text causing comparison to always fail.
+    const _LETTER_MAP = ['A', 'B', 'C', 'D'];
+    for (let i = 0; i < authoredQuiz.length; i++) {
+      const uq = authoredQuiz[i];
+      const opts = uq.options || [];
+      const optA = opts[0] || 'Option A';
+      const optB = opts[1] || 'Option B';
+      const optC = opts[2] || 'Option C';
+      const optD = opts[3] || 'Option D';
+
+      // Determine correct letter — ALWAYS store as 'A','B','C','D'
+      let correctLetter = 'A';
+      if (typeof uq.correct === 'number' && uq.correct >= 0 && uq.correct <= 3) {
+        correctLetter = _LETTER_MAP[uq.correct];
+      } else if (typeof uq.answer === 'string') {
+        const ans = uq.answer.trim();
+        if (_LETTER_MAP.includes(ans.toUpperCase())) {
+          correctLetter = ans.toUpperCase();
+        } else {
+          // Try to match full text to an option
+          const idx = opts.findIndex(o => o && o.trim().toLowerCase() === ans.toLowerCase());
+          if (idx !== -1) correctLetter = _LETTER_MAP[idx];
+        }
+      } else if (typeof uq.correct_option === 'string') {
+        const ans = uq.correct_option.trim();
+        if (_LETTER_MAP.includes(ans.toUpperCase())) {
+          correctLetter = ans.toUpperCase();
+        } else {
+          const idx = opts.findIndex(o => o && o.trim().toLowerCase() === ans.toLowerCase());
+          if (idx !== -1) correctLetter = _LETTER_MAP[idx];
+        }
       }
+
+      await db.query(`
+        INSERT INTO lesson_quizzes (module_id, lesson_id, question, option_a, option_b, option_c, option_d, correct_option, explanation, order_index)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `, [
+        lesson.module_id,
+        lessonId,
+        uq.question,
+        optA,
+        optB,
+        optC,
+        optD,
+        correctLetter,
+        uq.explanation || '',
+        i + 1
+      ]);
+    }
+    console.log(`[syncLessonQuizzes] Saved ${authoredQuiz.length} authored quizzes to DB for Lesson ${lessonId} (correct_option as A/B/C/D letters)`);
+    return true;
+  }
+
+  // Check existing quizzes in DB to wipe generic filler questions
+  const [quizzes] = await db.query(`SELECT * FROM lesson_quizzes WHERE lesson_id = ?`, [lessonId]);
+
+  // ── FIX (Bug #7): Normalize any existing quizzes with full-text correct_option to letters
+  const _LETTERS = ['A', 'B', 'C', 'D'];
+  for (const q of quizzes) {
+    const co = (q.correct_option || '').trim();
+    if (co && !_LETTERS.includes(co.toUpperCase())) {
+      const opts = [q.option_a, q.option_b, q.option_c, q.option_d];
+      const idx = opts.findIndex(o => o && o.trim().toLowerCase() === co.toLowerCase());
+      const newLetter = idx !== -1 ? _LETTERS[idx] : 'A';
+      await db.query(`UPDATE lesson_quizzes SET correct_option = ? WHERE id = ?`, [newLetter, q.id]);
+      console.log(`[syncLessonQuizzes] Normalized correct_option for quiz ${q.id}: "${co.substring(0,20)}..." → "${newLetter}"`);
+    }
+  }
+
+  let isGeneric = false;
+  for (const q of quizzes) {
+    const qText = q.question || '';
+    if (
+      qText.includes("What is the primary concept behind") ||
+      qText.includes("Which of the following is considered a best practice for") ||
+      qText.includes("What common mistake happens with") ||
+      qText.includes("which of the following is true about") ||
+      qText.includes("always runs in linear time.") ||
+      qText.includes("How does the runtime stack handle calls to") ||
+      qText.includes("What is the primary architectural goal of")
+    ) {
+      isGeneric = true;
+      break;
     }
   }
 
   if (isGeneric) {
-    console.log(`[syncLessonQuizzes] Lesson ${lessonId} has generic or empty quizzes. Regenerating unique quizzes...`);
-    // Ensure lesson is enriched to get generated quiz questions
-    contentEngine.enrichLesson(lesson);
-    const uniqueQuizzes = lesson.quiz?.mcqs || [];
-    
-    if (uniqueQuizzes.length > 0) {
-      await db.query(`DELETE FROM lesson_quizzes WHERE lesson_id = ?`, [lessonId]);
-      for (let i = 0; i < uniqueQuizzes.length; i++) {
-        const uq = uniqueQuizzes[i];
-        const optA = uq.options[0] || 'Option A';
-        const optB = uq.options[1] || 'Option B';
-        const optC = uq.options[2] || 'Option C';
-        const optD = uq.options[3] || 'Option D';
-        
-        await db.query(`
-          INSERT INTO lesson_quizzes (module_id, lesson_id, question, option_a, option_b, option_c, option_d, correct_option, explanation, order_index)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `, [
-          lesson.module_id,
-          lessonId,
-          uq.question,
-          optA,
-          optB,
-          optC,
-          optD,
-          uq.answer,
-          uq.explanation || '',
-          i + 1
-        ]);
-      }
-      console.log(`[syncLessonQuizzes] Saved ${uniqueQuizzes.length} unique quizzes to DB for Lesson ${lessonId}`);
-      return true;
-    }
+    console.log(`[syncLessonQuizzes] Lesson ${lessonId} has generic quizzes. Wiping legacy quizzes from DB...`);
+    await db.query(`DELETE FROM lesson_quizzes WHERE lesson_id = ?`, [lessonId]);
   }
   return false;
 }
+
 
 // ── GET /api/lessons/:id ─────────────────────────────────────
 exports.getLessonDetail = async (req, res) => {
   try {
     const lid = req.params.id;
     const [[lesson]] = await db.query(
-      `SELECT ml.*, rm.title AS module_title, rm.roadmap_id
+      `SELECT ml.*, rm.title AS module_title, IFNULL(rm.roadmap_id, 'python') AS roadmap_id
        FROM module_lessons ml
-       JOIN roadmap_modules rm ON ml.module_id = rm.id
+       LEFT JOIN roadmap_modules rm ON ml.module_id = rm.id
        WHERE ml.id = ?`, [lid]
     );
     if (!lesson) return res.status(404).json({ success: false, message: 'Lesson not found' });
@@ -1132,8 +1171,9 @@ exports.submitRoadmapExam = async (req, res) => {
 
     let correct = 0;
     const results = quizzes.map(q => {
-      const userAns = answers[q.id];
-      const isCorrect = userAns === q.correct_option;
+      const userAns = (answers[q.id] || answers[String(q.id)] || '').toString().trim().toUpperCase();
+      const correctOpt = (q.correct_option || '').toString().trim().toUpperCase();
+      const isCorrect = userAns.length > 0 && userAns === correctOpt;
       if (isCorrect) {
         correct++;
       }
@@ -1155,12 +1195,8 @@ exports.submitRoadmapExam = async (req, res) => {
     let certificate = null;
     let hash = null;
     if (passed) {
-      // Award XP
-      const totalXp = 1000;
-      await db.query(
-        `UPDATE users SET xp = xp + ?, level = FLOOR((xp + ?) / 500) + 1 WHERE id = ?`,
-        [totalXp, totalXp, req.user.id]
-      );
+      // Award XP via XPService for idempotency
+      await XPService.awardXP(req.user.id, 1000, `roadmap_${roadmapId}_exam`);
 
       // Check / Create Certificate
       const [[existing]] = await db.query(
@@ -1325,8 +1361,9 @@ exports.submitLessonTopicQuiz = async (req, res) => {
 
     let correct = 0;
     const results = quizzes.map(q => {
-      const userAns = answers[q.id];
-      const isCorrect = userAns === q.correct_option;
+      const userAns = (answers[q.id] || answers[String(q.id)] || '').toString().trim().toUpperCase();
+      const correctOpt = (q.correct_option || '').toString().trim().toUpperCase();
+      const isCorrect = userAns.length > 0 && userAns === correctOpt;
       if (isCorrect) correct++;
       return {
         id: q.id,
@@ -1343,26 +1380,28 @@ exports.submitLessonTopicQuiz = async (req, res) => {
     const score = total > 0 ? Math.round((correct / total) * 100) : 0;
     const passed = score >= 70;
 
-    // Save attempt
+    let completionData = null;
+    // Save attempt and handle completion
     if (req.user) {
-      await db.query(`
-        INSERT INTO topic_quiz_attempts (user_id, lesson_id, score, correct_count, total_questions, passed, answers)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `, [req.user.id, lid, score, correct, total, passed ? 1 : 0, JSON.stringify(answers)]);
+      try {
+        await db.query(`
+          INSERT INTO topic_quiz_attempts (user_id, lesson_id, score, correct_count, total_questions, passed, answers)
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+        `, [req.user.id, lid, score, correct, total, passed ? 1 : 0, JSON.stringify(answers)]);
+      } catch (e) {
+        // Table might be optional
+      }
 
-      // Award XP for passing
+      // If passed, atomically complete lesson via CompletionService
       if (passed) {
-        await db.query(
-          `UPDATE users SET xp = xp + 50 WHERE id = ?`,
-          [req.user.id]
-        );
+        completionData = await CompletionService.completeLesson(req.user.id, lid);
       }
       
       // Update streak
       await updateLearningStreak(req.user.id);
     }
 
-    res.json({ success: true, score, correct, total, passed, results });
+    res.json({ success: true, score, correct, total, passed, results, completion: completionData });
   } catch (err) {
     console.error('submitLessonTopicQuiz error:', err);
     res.status(500).json({ success: false, message: err.message });

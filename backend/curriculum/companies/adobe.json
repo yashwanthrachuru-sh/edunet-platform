@@ -1,0 +1,25 @@
+{
+  "id": "adobe",
+  "name": "Adobe",
+  "logo": "🅰️",
+  "color": "hsl(0,85%,20%)",
+  "codingWeight": 40,
+  "systemDesignWeight": 25,
+  "behaviorWeight": 20,
+  "communicationWeight": 15,
+  "followupDepth": 3,
+  "difficultyLevels": ["intern", "junior", "sde1", "sde2", "senior", "staff"],
+  "preferredRounds": ["intro", "conceptual", "coding", "behavioral", "scorecard"],
+  "interviewerPersona": {
+    "name": "Sam",
+    "tone": "creative & algorithm-focused",
+    "pace": "engaging",
+    "openingLine": "Welcome to Adobe! We power creativity and digital experiences through high performance algorithms, graphics, and cloud solutions.",
+    "correctPhrases": ["Great algorithmic efficiency!", "Very clean abstraction."],
+    "partialPhrases": ["How would you optimize this for large media assets?"],
+    "incorrectPhrases": ["Check your memory complexity when processing large arrays."],
+    "transitionToCode": "Let's turn this concept into efficient code.",
+    "transitionToBehavioral": "Tell me about a time you collaborated on a complex technical project.",
+    "closingLine": "Do you have any questions about Adobe?"
+  }
+}

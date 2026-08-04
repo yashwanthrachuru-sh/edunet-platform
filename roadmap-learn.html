@@ -4,382 +4,648 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EduNet — Learn</title>
-<meta name="description" content="Learn with EduNet — Premium roadmap learning with videos, exercises, quizzes, and projects.">
+<meta name="description" content="Learn with EduNet — Premium roadmap learning with structured lessons, quizzes, exercises, and projects.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="index.css">
 <style>
-/* ── Roadmap Learn Page Specific Styles ───────────────────────── */
+/* ═══════════════════════════════════════════════════════════════
+   ROADMAP LEARN PAGE — Production LMS Design & Layout
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Layout Grid ────────────────────────────────────────────── */
 .learn-layout {
   display: grid;
-  grid-template-columns: 300px 1fr 340px;
-  grid-template-rows: 56px 1fr;
+  grid-template-columns: 300px 1fr 300px;
+  grid-template-rows: 52px 1fr;
   height: 100vh;
   overflow: hidden;
   background: var(--abyss);
 }
 
-/* Topbar */
+/* ── Topbar ─────────────────────────────────────────────────── */
 .learn-topbar {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding: 0 1.5rem;
+  padding: 0 1.25rem;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  z-index: 100;
-}
-.learn-topbar-logo {
-  display: flex;
-  align-items: center;
-  gap: .6rem;
-  font-weight: 700;
-  font-size: 1.1rem;
-  color: var(--text);
-  text-decoration: none;
+  z-index: 200;
   flex-shrink: 0;
 }
+.learn-topbar-logo {
+  display: flex; align-items: center; gap: .5rem;
+  font-weight: 700; font-size: 1rem; color: var(--text);
+  text-decoration: none; flex-shrink: 0;
+}
 .learn-topbar-logo .nav-mark {
-  width: 28px;
-  height: 28px;
-  background: var(--accent);
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 26px; height: 26px; background: var(--accent);
+  border-radius: 6px; display: flex; align-items: center; justify-content: center;
 }
 .learn-topbar-breadcrumb {
-  flex: 1;
-  font-size: 13px;
-  color: var(--mist);
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-  overflow: hidden;
+  flex: 1; font-size: 12.5px; color: var(--mist);
+  display: flex; align-items: center; gap: .4rem; overflow: hidden;
 }
 .learn-topbar-breadcrumb span { color: var(--accent); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.learn-topbar-breadcrumb svg { flex-shrink: 0; opacity: .5; }
 .learn-topbar-actions { display: flex; align-items: center; gap: .75rem; flex-shrink: 0; }
 .learn-progress-bar-mini {
-  height: 6px;
-  width: 120px;
-  background: var(--border);
-  border-radius: 99px;
-  overflow: hidden;
+  height: 5px; width: 100px; background: var(--border);
+  border-radius: 99px; overflow: hidden; margin-top: 3px;
 }
-.learn-progress-bar-mini-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .5s ease; }
+.learn-progress-bar-mini-fill {
+  height: 100%; background: var(--accent); border-radius: 99px; transition: width .5s ease;
+}
 
-/* Left sidebar — module/lesson accordion list */
+/* Mobile sidebar toggle button */
+.sb-toggle-btn {
+  display: none; background: none; border: 1px solid var(--border);
+  color: var(--text); border-radius: 6px; padding: .35rem .6rem;
+  cursor: pointer; font-size: 14px;
+}
+
+/* ── Left Sidebar (LMS Hierarchy) ──────────────────────────── */
 .learn-sidebar {
   background: var(--surface);
   border-right: 1px solid var(--border);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
+  transition: transform .3s ease;
 }
 .learn-sidebar-header {
-  padding: 1rem;
+  padding: .875rem 1rem;
   border-bottom: 1px solid var(--border);
   background: var(--abyss-2);
   flex-shrink: 0;
 }
-.learn-sidebar-title { font-size: 13.5px; font-weight: 700; margin-bottom: .25rem; }
+.learn-sidebar-title { font-size: 13px; font-weight: 700; margin-bottom: .2rem; color: var(--frost); }
 .learn-sidebar-sub { font-size: 11px; color: var(--mist-dim); }
 .learn-sidebar-prog { margin-top: .5rem; }
+.learn-module-accordion { flex: 1; overflow-y: visible; }
 
-.learn-module-accordion {
-  padding: 0;
-  margin: 0;
-  list-style: none;
+/* Level sections */
+.sb-level-section { border-bottom: 1px solid var(--border); }
+.sb-level-section.sb-level-locked { opacity: .75; }
+.sb-level-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .7rem 1rem; cursor: pointer; user-select: none;
+  background: var(--abyss-2); transition: background .15s;
 }
-.accordion-item {
-  border-bottom: 1px solid var(--border);
+.sb-level-header:hover { background: rgba(255,255,255,.025); }
+.sb-level-left { display: flex; align-items: center; gap: .5rem; }
+.sb-level-icon { font-size: 14px; }
+.sb-level-label {
+  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em;
 }
-.accordion-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.85rem 1rem;
-  background: var(--abyss-2);
-  cursor: pointer;
-  user-select: none;
-  transition: background 0.2s;
-}
-.accordion-header:hover { background: rgba(255,255,255,0.02); }
-.accordion-header-title { font-size: 12.5px; font-weight: 600; color: var(--text); flex: 1; margin-right: 0.5rem; }
-.accordion-header-icon { font-size: 10px; color: var(--mist-dim); transition: transform 0.2s; }
-.accordion-item.open .accordion-header-icon { transform: rotate(180deg); }
+.level-beginner     { color: #818cf8; }
+.level-intermediate { color: #fbbf24; }
+.level-expert       { color: #f87171; }
+.sb-lock-icon, .sb-complete-icon { font-size: 11px; margin-left: .25rem; }
+.sb-level-right { display: flex; align-items: center; gap: .5rem; }
+.sb-level-pct { font-size: 10.5px; font-weight: 700; }
+.sb-chevron { transition: transform .2s ease; opacity: .5; flex-shrink: 0; }
 
-.accordion-body {
-  display: none;
-  background: var(--surface);
-  padding: 0.25rem 0;
+/* Module accordions */
+.sb-module-accordion { border-bottom: 1px solid rgba(255,255,255,.035); }
+.sb-module-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .6rem .9rem; cursor: pointer; user-select: none;
+  transition: background .15s; background: var(--surface);
 }
-.accordion-item.open .accordion-body {
-  display: block;
+.sb-module-header:hover { background: var(--abyss-2); }
+.sb-module-left { display: flex; align-items: center; gap: .5rem; flex: 1; min-width: 0; }
+.sb-mod-chevron { transition: transform .2s ease; flex-shrink: 0; color: var(--mist-dim); }
+.sb-mod-chevron.open { transform: rotate(90deg); }
+.sb-module-name {
+  font-size: 12.5px; font-weight: 600; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.sb-done-check { color: var(--emerald); font-size: 11px; margin-right: .2rem; }
+.sb-module-right { flex-shrink: 0; margin-left: .5rem; }
+.sb-module-count { font-size: 10.5px; font-weight: 600; }
+.sb-module-body { background: var(--abyss); }
+.sb-module-prog { padding: .35rem .9rem .2rem; }
 
-.lesson-list-item {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.6rem 1.25rem;
-  font-size: 12px;
-  color: var(--mist);
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+/* Lesson items & states */
+.sb-lesson-item {
+  display: flex; align-items: center; gap: .55rem;
+  padding: .55rem .9rem .55rem 1.35rem;
+  cursor: pointer; transition: background .12s, border-color .12s;
   border-left: 3px solid transparent;
 }
-.lesson-list-item:hover { background: var(--abyss-2); color: var(--text); }
-.lesson-list-item.active { background: rgba(99,102,241,0.08); color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
-.lesson-list-item.completed { color: var(--emerald); }
-.lesson-list-item-icon { font-size: 11px; flex-shrink: 0; }
+.sb-lesson-item:hover { background: rgba(255,255,255,.025); }
+.sb-lesson-icon { font-size: 11px; flex-shrink: 0; display: flex; align-items: center; }
+.sb-lesson-info { flex: 1; min-width: 0; }
+.sb-lesson-title { font-size: 12.5px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb-lesson-sub { font-size: 10.5px; color: var(--mist-dim); margin-top: 1px; }
 
-/* Level based styling */
-.level-section {
-  border-bottom: 1px solid var(--border);
-}
-.level-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.85rem 1rem;
-  background: var(--abyss-2);
-  cursor: pointer;
-  user-select: none;
-  border-bottom: 1px solid rgba(255,255,255,0.03);
-}
-.level-header:hover {
-  background: rgba(255,255,255,0.03);
-}
-.level-header-title {
-  font-size: 13px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text);
-  flex-shrink: 0;
-}
-.level-header-progress {
-  flex: 1;
-  margin: 0 0.75rem;
-  height: 6px;
-  background: rgba(255,255,255,0.05);
-  border-radius: 99px;
-  overflow: hidden;
-  position: relative;
-}
-.level-header-progress-fill {
-  height: 100%;
-  background: var(--accent);
-  border-radius: 99px;
-  transition: width 0.4s ease;
-}
-.level-header-percentage {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--mist);
-  margin-right: 0.5rem;
-}
-.level-header-icon {
-  font-size: 10px;
-  color: var(--mist-dim);
-  transition: transform 0.2s;
-}
-.level-section.open .level-header-icon {
-  transform: rotate(180deg);
-}
-.level-body {
-  display: none;
-}
-.level-section.open .level-body {
-  display: block;
-}
+/* State 1: Completed (Green + ✓) */
+.sb-lesson-item.ls-completed .sb-lesson-title { color: var(--emerald); }
+.sb-lesson-item.ls-completed .sb-lesson-sub { color: rgba(52,211,153,.7); }
 
-/* Level assessments and Certification item style */
-.level-assessment-item, .certification-exam-item {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.75rem 1.25rem;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent);
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-  background: rgba(99,102,241,0.04);
-  border-top: 1px dashed var(--border);
-  border-bottom: 1px dashed var(--border);
+/* State 2: Current (Blue highlight + indicator, ONLY ONE ACTIVE) */
+.sb-lesson-item.ls-current {
+  background: rgba(59,130,246,.12) !important;
+  border-left-color: #3b82f6 !important;
 }
-.level-assessment-item:hover, .certification-exam-item:hover {
-  background: rgba(99,102,241,0.08);
-  color: #fff;
-}
-.level-assessment-item.locked, .certification-exam-item.locked {
-  color: var(--mist-dim);
-  cursor: not-allowed;
-  background: transparent;
-  opacity: 0.6;
-}
-.level-assessment-item.completed, .certification-exam-item.completed {
-  color: var(--emerald);
-  background: rgba(16,185,129,0.04);
-}
+.sb-lesson-item.ls-current .sb-lesson-title { color: #60a5fa !important; font-weight: 700 !important; }
+.sb-lesson-item.ls-current .sb-lesson-sub { color: #93c5fd !important; }
+.ls-play-icon { color: #3b82f6; font-size: 10px; font-weight: 900; }
 
-/* Center — content area */
+/* State 3: Unlocked (White text, clickable) */
+.sb-lesson-item.ls-unlocked .sb-lesson-title { color: var(--text); }
+
+/* State 4: Locked (Gray text, unclickable) */
+.sb-lesson-item.ls-locked {
+  opacity: .45; cursor: not-allowed; pointer-events: none;
+}
+.sb-lesson-item.ls-locked .sb-lesson-title { color: var(--mist-dim); }
+
+/* ── Center Content ──────────────────────────────────────────── */
 .learn-content {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
+  background: var(--abyss);
 }
 .learn-content-inner {
-  padding: 2rem;
-  max-width: 800px;
+  padding: 1.75rem 2rem 3rem;
+  max-width: 880px;
   width: 100%;
   margin: 0 auto;
+  flex: 1;
 }
-.learn-module-header {
-  margin-bottom: 2rem;
+
+/* Loading state */
+#contentLoading {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 4rem 2rem; text-align: center; color: var(--mist);
+  gap: .75rem;
 }
+
+/* Completion banner */
+.completion-banner {
+  display: none; background: linear-gradient(135deg, rgba(52,211,153,.12), rgba(16,185,129,.06));
+  border: 1px solid rgba(52,211,153,.3); border-radius: var(--r-md);
+  padding: 1.25rem; text-align: center; margin-bottom: 1.5rem;
+}
+.completion-banner.show { display: block; }
+.completion-banner h3 { color: var(--emerald); margin: .25rem 0; font-size: 16px; }
+.completion-banner p { font-size: 13px; color: var(--mist); margin: 0; }
+
+/* Lesson Header */
+.learn-module-header { margin-bottom: 1.5rem; }
 .learn-module-eyebrow {
-  font-size: 11px;
+  font-size: 11px; font-family: var(--font-mono); color: var(--accent);
+  text-transform: uppercase; letter-spacing: .08em; margin-bottom: .4rem;
+}
+.learn-module-title { font-size: clamp(1.3rem, 3vw, 1.8rem); font-weight: 800; line-height: 1.2; margin-bottom: .4rem; }
+.learn-module-desc { font-size: 13.5px; color: var(--mist); line-height: 1.7; margin-bottom: .75rem; }
+.learn-xp-badge {
+  display: inline-flex; align-items: center; gap: .35rem;
+  background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.25);
+  color: #fbbf24; padding: .25rem .65rem; border-radius: 99px;
+  font-size: 11.5px; font-weight: 600;
+}
+
+/* Bookmark button */
+.btn-bookmark {
+  background: var(--abyss-2); border: 1px solid var(--border);
+  color: var(--mist); border-radius: 6px; padding: .35rem .75rem;
+  font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s;
+}
+.btn-bookmark:hover { border-color: var(--accent); color: var(--text); }
+.btn-bookmark.btn-bookmarked {
+  background: rgba(99,102,241,.15); border-color: var(--accent); color: var(--accent);
+}
+
+/* Breadcrumb under header */
+#lessonBreadcrumb {
+  display: flex; align-items: center; gap: .4rem;
+  font-size: 11.5px; color: var(--mist-dim); margin-bottom: 1.25rem;
   font-family: var(--font-mono);
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  margin-bottom: .5rem;
 }
-.learn-module-title {
-  font-size: clamp(1.4rem, 3vw, 2rem);
-  font-weight: 800;
-  line-height: 1.2;
-  margin-bottom: .5rem;
+.bc-sep { opacity: .4; }
+
+/* ── Lesson Tabs ────────────────────────────────────────────── */
+.learn-tabs {
+  display: flex; gap: 0; border-bottom: 1px solid var(--border);
+  margin-bottom: 1.75rem; overflow-x: auto;
+  scrollbar-width: none; -ms-overflow-style: none;
 }
-.learn-module-desc {
-  font-size: 14px;
-  color: var(--mist);
-  line-height: 1.7;
+.learn-tabs::-webkit-scrollbar { display: none; }
+.lesson-tab {
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: .3rem;
+  padding: .55rem .85rem; font-size: 12.5px; font-weight: 500;
+  color: var(--mist); border: none; background: none;
+  border-bottom: 2px solid transparent; cursor: pointer;
+  transition: color .15s, border-color .15s; white-space: nowrap;
+}
+.lesson-tab:hover { color: var(--text); }
+.lesson-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+.tab-icon { font-size: 13px; }
+.tab-label { font-size: 12px; }
+
+/* Tab panels */
+.lesson-tab-panel { display: none; }
+
+/* ── Content Cards ──────────────────────────────────────────── */
+.rm-section-card {
+  background: var(--abyss-2); border: 1px solid var(--border);
+  border-radius: var(--r-md); padding: 1.75rem;
+  margin-bottom: 1.5rem; overflow: hidden;
+}
+.rm-h2 { font-size: 1.3rem; font-weight: 800; margin: 0 0 1rem 0; }
+.rm-h3 { font-size: 1rem; font-weight: 700; margin: 0 0 .75rem 0; color: var(--frost); }
+.rm-h4 { font-size: .875rem; font-weight: 700; color: var(--mist); margin: .75rem 0 .4rem; }
+.rm-p { font-size: 14px; line-height: 1.75; color: var(--text); margin: 0 0 .75rem 0; }
+.rm-list { margin: .5rem 0 .75rem 1.5rem; font-size: 13.5px; line-height: 1.75; color: var(--text); }
+.rm-list li { margin-bottom: .25rem; }
+.rm-list-ol { list-style-type: decimal; }
+.rm-divider { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+.rm-blockquote {
+  border-left: 3px solid var(--accent); padding: .75rem 1rem;
+  background: rgba(99,102,241,.06); border-radius: 0 8px 8px 0;
+  font-style: italic; color: var(--mist); font-size: 13.5px; margin: .75rem 0;
+}
+.rm-link { color: var(--accent); text-decoration: underline; text-decoration-color: transparent; }
+.rm-link:hover { text-decoration-color: var(--accent); }
+.rm-inline-code {
+  background: rgba(99,102,241,.1); color: #a5b4fc;
+  padding: .1em .35em; border-radius: 4px; font-family: var(--font-mono);
+  font-size: .875em;
+}
+
+/* Code blocks */
+.rm-code-wrap {
+  border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+  background: var(--abyss); margin: .75rem 0; position: relative;
+}
+.cb-header {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .5rem .875rem; background: rgba(255,255,255,.03);
+  border-bottom: 1px solid var(--border);
+}
+.cb-title { font-size: 12px; font-weight: 600; color: var(--frost); flex: 1; font-family: var(--font-mono); }
+.cb-lang { font-size: 11px; color: var(--mist-dim); font-family: var(--font-mono); margin-left: auto; }
+.cb-copy-btn {
+  display: flex; align-items: center; gap: .3rem; background: rgba(255,255,255,.06);
+  border: 1px solid var(--border); color: var(--mist); border-radius: 5px;
+  padding: .25rem .55rem; font-size: 11px; cursor: pointer; transition: all .15s;
+  font-family: inherit;
+}
+.cb-copy-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.cb-pre { margin: 0; padding: 1rem; overflow-x: auto; }
+.cb-code {
+  display: block; font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; line-height: 1.7; color: #e2e8f0;
+}
+
+/* Syntax highlight */
+.sh-keyword { color: #c792ea; }
+.sh-string   { color: #c3e88d; }
+.sh-comment  { color: #546e7a; font-style: italic; }
+.sh-number   { color: #f78c6c; }
+.sh-literal  { color: #89ddff; }
+.sh-class    { color: #ffcb6b; }
+.sh-fn       { color: #82aaff; }
+
+/* Info cards grid */
+.rm-info-card {
+  background: var(--abyss); border: 1px solid var(--border);
+  border-radius: 8px; padding: .875rem;
+}
+.rm-info-card-label { font-size: 11px; color: var(--mist-dim); margin-bottom: .3rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+.rm-info-card-value { font-size: 15px; font-weight: 700; color: var(--frost); }
+
+/* Overview */
+.rm-curiosity-hook {
+  background: linear-gradient(135deg, rgba(99,102,241,.1), rgba(168,85,247,.06));
+  border: 1px solid rgba(99,102,241,.25); border-radius: 10px;
+  padding: 1rem 1.25rem; font-size: 14.5px; color: var(--text);
+  line-height: 1.65; margin-bottom: .5rem; font-style: italic;
+}
+.rm-why-section, .rm-analogy {
+  background: var(--abyss); border: 1px solid var(--border);
+  border-radius: 8px; padding: 1rem 1.25rem; margin-top: 1.25rem;
+}
+.rm-why-section h3, .rm-analogy h4 { margin: 0 0 .5rem 0; font-size: 13.5px; }
+.rm-why-body { font-size: 13.5px; color: var(--text); line-height: 1.7; }
+
+/* Objectives */
+.rm-objectives-list { display: flex; flex-direction: column; gap: .75rem; }
+.rm-objective-item { display: flex; align-items: flex-start; gap: .875rem; }
+.rm-obj-num {
+  width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%;
+  background: rgba(99,102,241,.15); color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 12px;
+}
+.rm-obj-text { font-size: 13.5px; color: var(--text); line-height: 1.65; padding-top: .2rem; }
+
+/* Theory */
+.rm-theory-body { font-size: 14px; line-height: 1.8; color: var(--text); }
+.rm-expert-text { color: var(--mist); font-size: 13.5px; }
+.rm-steps-list { display: flex; flex-direction: column; gap: .75rem; }
+.rm-step-item { display: flex; gap: .875rem; align-items: flex-start; }
+.rm-step-num {
+  width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%;
+  background: rgba(16,185,129,.15); color: var(--emerald);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 11px;
+}
+.rm-step-body { font-size: 13.5px; color: var(--text); line-height: 1.65; padding-top: .15rem; }
+
+/* Callouts */
+.rm-callout { font-size: 13.5px; }
+
+/* Examples */
+.rm-example-block {
+  background: var(--abyss); border: 1px solid var(--border); border-radius: 10px;
+  padding: 1.25rem; margin-bottom: 1rem; overflow: hidden;
+}
+.rm-example-header { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; }
+.rm-example-level { font-size: 11px; font-weight: 700; background: rgba(99,102,241,.12); color: #a5b4fc; padding: .2rem .55rem; border-radius: 4px; }
+.rm-example-title { font-size: 13.5px; font-weight: 600; color: var(--frost); }
+.rm-example-desc, .rm-example-breakdown { font-size: 13px; color: var(--mist); line-height: 1.7; margin-bottom: .75rem; }
+.rm-example-output { background: var(--abyss-2); border: 1px solid var(--border); border-radius: 6px; padding: .75rem; font-size: 12.5px; font-family: var(--font-mono); color: var(--emerald); margin-top: .5rem; }
+
+/* Practice */
+.rm-practice-block {
+  background: var(--abyss); border: 1px solid var(--border); border-radius: 10px;
+  padding: 1.25rem; margin-bottom: 1rem; overflow: hidden;
+}
+.rm-practice-header { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; }
+.rm-practice-level { font-size: 11px; font-weight: 700; }
+.rm-practice-title { font-size: 13.5px; font-weight: 600; color: var(--frost); }
+.rm-practice-desc { font-size: 13.5px; color: var(--text); line-height: 1.7; margin-bottom: .75rem; }
+.rm-hints, .rm-solution {
+  background: var(--abyss-2); border: 1px solid var(--border); border-radius: 8px;
+  padding: .75rem 1rem; margin-top: .75rem;
+}
+.rm-hints summary, .rm-solution summary, .rm-interview-answer summary {
+  font-size: 13px; font-weight: 600; cursor: pointer; color: var(--accent); user-select: none;
+}
+.rm-hints ul { margin-top: .5rem; }
+
+/* Project */
+.rm-tagline { font-size: 14px; color: #8b5cf6; font-style: italic; margin-bottom: .75rem; }
+.rm-project-desc { font-size: 13.5px; color: var(--text); line-height: 1.7; margin-bottom: 1rem; }
+.rm-expected { background: var(--abyss-2); border: 1px solid var(--border); border-radius: 8px; padding: .875rem; font-size: 13.5px; }
+.rm-solution-expl { font-size: 13px; color: var(--mist); margin-top: .75rem; line-height: 1.7; }
+
+/* Resources */
+.rm-videos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.rm-video-card { background: var(--abyss); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer; transition: border-color .15s, transform .15s; }
+.rm-video-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.rm-video-thumb { width: 100%; height: 90px; object-fit: cover; }
+.rm-video-thumb-placeholder { width: 100%; height: 90px; background: var(--abyss-2); display: flex; align-items: center; justify-content: center; font-size: 1.75rem; }
+.rm-video-title { font-size: 12px; color: var(--text); padding: .5rem .75rem; line-height: 1.4; }
+.rm-resources-list { display: flex; flex-direction: column; gap: .5rem; }
+.rm-resource-link {
+  display: flex; align-items: center; gap: .75rem; padding: .75rem;
+  background: var(--abyss); border: 1px solid var(--border); border-radius: 8px;
+  text-decoration: none; transition: border-color .15s, background .15s;
+}
+.rm-resource-link:hover { border-color: var(--accent); background: rgba(99,102,241,.05); }
+.rm-resource-icon { font-size: 16px; flex-shrink: 0; }
+.rm-resource-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.rm-resource-desc { font-size: 11.5px; color: var(--mist-dim); margin-top: 2px; }
+.rm-resource-ext { font-size: 14px; color: var(--mist-dim); margin-left: auto; }
+
+/* Interview */
+.rm-interview-q { background: var(--abyss); border: 1px solid var(--border); border-radius: 8px; padding: .875rem; margin-bottom: .5rem; }
+.rm-interview-q-text { font-size: 13.5px; color: var(--text); font-weight: 600; margin-bottom: .5rem; }
+.rm-interview-answer { background: none; border: none; padding: 0; margin-top: .5rem; }
+.rm-interview-answer-body { font-size: 13px; color: var(--mist); line-height: 1.7; padding-top: .5rem; }
+
+/* Summary */
+.rm-summary-hero {
+  font-size: 15px; color: var(--text); line-height: 1.8; padding: 1rem 1.25rem;
+  background: var(--abyss); border-left: 4px solid var(--emerald);
+  border-radius: 0 8px 8px 0; margin-bottom: 1.25rem;
+}
+.rm-checklist { display: flex; flex-direction: column; gap: .5rem; margin-top: .5rem; }
+.rm-check-item { display: flex; align-items: flex-start; gap: .5rem; font-size: 13.5px; color: var(--text); cursor: pointer; }
+.rm-check-box { width: 15px; height: 15px; flex-shrink: 0; margin-top: 2px; accent-color: var(--emerald); cursor: pointer; }
+.rm-notes-section { border-top: 1px solid var(--border); padding-top: 1.25rem; }
+
+/* LMS Journey Stepper Bar */
+.rm-journey-bar {
+  display: flex; align-items: center; gap: .5rem; overflow-x: auto;
+  padding: .6rem .85rem; background: var(--abyss); border: 1px solid var(--border);
+  border-radius: 8px; margin-bottom: 1.25rem; scrollbar-width: none;
+}
+.rm-journey-step {
+  font-size: 11.5px; font-weight: 600; white-space: nowrap; padding: .25rem .55rem;
+  border-radius: 6px; background: var(--abyss-2); color: var(--mist);
+}
+.rm-journey-step.active { background: rgba(59,130,246,.15); color: #60a5fa; border: 1px solid rgba(59,130,246,.3); }
+.rm-journey-step.completed { background: rgba(52,211,153,.12); color: var(--emerald); }
+.rm-journey-step.locked { opacity: .5; color: var(--mist-dim); }
+.rm-journey-arrow { font-size: 11px; opacity: .4; color: var(--mist); }
+
+/* Bad vs Good Code Comparison */
+.rm-compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+@media (max-width: 640px) { .rm-compare-grid { grid-template-columns: 1fr; } }
+.rm-compare-card { border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+.rm-compare-card.bad { border-color: rgba(239,68,68,.3); background: rgba(239,68,68,.03); }
+.rm-compare-card.good { border-color: rgba(52,211,153,.3); background: rgba(52,211,153,.03); }
+.rm-compare-header { padding: .45rem .75rem; font-size: 12px; font-weight: 700; font-family: var(--font-mono); }
+.rm-compare-card.bad .rm-compare-header { color: #f87171; background: rgba(239,68,68,.1); }
+.rm-compare-card.good .rm-compare-header { color: var(--emerald); background: rgba(52,211,153,.1); }
+
+/* Mistakes Cards (Fixes [object Object] bug) */
+.rm-mistake-card {
+  background: var(--abyss); border: 1px solid var(--border); border-radius: 8px;
+  padding: .85rem 1rem; margin-bottom: .65rem; border-left: 3px solid #ef4444;
+}
+.rm-mistake-bad { font-size: 12.5px; color: #f87171; margin-bottom: .25rem; font-family: var(--font-mono); }
+.rm-mistake-good { font-size: 12.5px; color: var(--emerald); margin-bottom: .35rem; font-family: var(--font-mono); }
+.rm-mistake-expl { font-size: 13px; color: var(--mist); line-height: 1.6; }
+
+/* Practice Flow Stepper */
+.rm-flow-stepper {
+  display: flex; align-items: center; justify-content: space-between; gap: .25rem;
+  background: var(--abyss); border: 1px solid var(--border); border-radius: 8px;
+  padding: .75rem 1rem; margin-bottom: 1.5rem; overflow-x: auto;
+}
+.rm-flow-item { display: flex; flex-direction: column; align-items: center; gap: .2rem; font-size: 11px; color: var(--mist); text-align: center; white-space: nowrap; }
+.rm-flow-icon { width: 26px; height: 26px; border-radius: 50%; background: var(--abyss-2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+.rm-flow-item.done .rm-flow-icon { background: rgba(52,211,153,.15); color: var(--emerald); border-color: rgba(52,211,153,.3); }
+.rm-flow-item.active .rm-flow-icon { background: rgba(59,130,246,.15); color: #60a5fa; border-color: rgba(59,130,246,.3); }
+.rm-flow-sep { flex: 1; height: 2px; background: var(--border); margin: 0 .25rem; min-width: 12px; }
+
+/* Before You Start Grid */
+.rm-pre-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.25rem 0; }
+@media (max-width: 640px) { .rm-pre-grid { grid-template-columns: 1fr; } }
+.rm-pre-card { background: var(--abyss); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; }
+.rm-pre-title { font-size: 13px; font-weight: 700; margin-bottom: .6rem; display: flex; align-items: center; gap: .4rem; }
+
+/* Visual Diagram & Memory Simulator Cards */
+.rm-visual-box-card {
+  background: var(--abyss); border: 1px solid var(--border); border-radius: 10px;
+  margin: 1.25rem 0; overflow: hidden;
+}
+.rm-visual-box-header {
+  padding: .65rem 1rem; background: rgba(99,102,241,.08); border-bottom: 1px solid var(--border);
+  font-size: 12.5px; font-weight: 700; color: var(--frost); display: flex; align-items: center; justify-content: space-between;
+}
+.rm-visual-box-content { padding: 1.25rem; }
+
+/* Memory Inspector Slots */
+.rm-memory-diagram-display {
+  display: flex; gap: 1.5rem; align-items: center; justify-content: center; flex-wrap: wrap;
+  padding: 1rem; background: var(--abyss-2); border-radius: 8px; border: 1px dashed var(--border);
   margin-bottom: 1rem;
 }
-.learn-xp-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  background: rgba(251,191,36,.1);
-  border: 1px solid rgba(251,191,36,.25);
-  color: #fbbf24;
-  padding: .3rem .75rem;
-  border-radius: 99px;
-  font-size: 12px;
-  font-weight: 600;
+.rm-memory-slot {
+  display: flex; flex-direction: column; align-items: center; padding: 1rem 1.25rem;
+  background: var(--abyss); border: 2px solid var(--accent); border-radius: 10px;
+  min-width: 140px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,.3);
+}
+.rm-mem-box-label { font-size: 10px; font-weight: 800; color: var(--mist-dim); letter-spacing: .08em; margin-bottom: .3rem; }
+.rm-mem-box-id { font-size: 14px; font-weight: 800; color: #60a5fa; font-family: var(--font-mono); margin-bottom: .4rem; }
+.rm-mem-box-val {
+  font-size: 18px; font-weight: 800; color: var(--emerald); font-family: var(--font-mono);
+  background: rgba(52,211,153,.1); padding: .3rem .8rem; border-radius: 6px; border: 1px solid rgba(52,211,153,.2);
+}
+.rm-mem-status-card {
+  font-size: 13px; color: var(--text); line-height: 1.6; max-width: 320px;
+  background: var(--abyss); padding: .75rem 1rem; border-radius: 8px; border: 1px solid var(--border);
+}
+.rm-memory-controls { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; }
+
+/* Concept Flow Nodes */
+.rm-concept-flow {
+  display: flex; align-items: center; justify-content: center; gap: .75rem; flex-wrap: wrap;
+  padding: 1rem 0;
+}
+.rm-concept-node {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: .75rem 1rem; background: var(--abyss-2); border: 1px solid var(--border);
+  border-radius: 10px; min-width: 110px; font-size: 12px;
+}
+.rm-concept-node.highlight { border-color: var(--accent); background: rgba(99,102,241,.1); }
+.rm-concept-node.good { border-color: var(--emerald); background: rgba(52,211,153,.1); }
+.rm-concept-node.bad { border-color: #ef4444; background: rgba(239,68,68,.1); }
+.rm-concept-icon { font-size: 1.5rem; margin-bottom: .25rem; }
+.rm-concept-label { font-weight: 700; color: var(--text); margin-bottom: .2rem; }
+.rm-concept-code { font-family: var(--font-mono); font-size: 11px; color: var(--mist); }
+.rm-concept-arrow { font-size: 1.2rem; color: var(--mist); opacity: .6; }
+
+/* Interactive Execution Stepper Cards (Fixes empty numbered circles) */
+.rm-exec-card {
+  background: var(--abyss); border: 1px solid var(--border); border-radius: 10px;
+  margin-bottom: .85rem; overflow: hidden; border-left: 3px solid var(--accent);
+}
+.rm-exec-header {
+  padding: .5rem .875rem; background: var(--abyss-2); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: .6rem;
+}
+.rm-exec-num {
+  font-size: 11px; font-weight: 800; background: rgba(99,102,241,.15); color: var(--accent);
+  padding: .15rem .5rem; border-radius: 4px; font-family: var(--font-mono);
+}
+.rm-exec-title { font-size: 13px; font-weight: 700; color: var(--frost); }
+.rm-exec-body { padding: .875rem 1rem; font-size: 13px; color: var(--text); line-height: 1.65; }
+.rm-exec-code { margin-bottom: .5rem; background: var(--abyss-2); padding: .4rem .7rem; border-radius: 6px; border: 1px solid var(--border); font-family: var(--font-mono); color: #60a5fa; }
+.rm-exec-memory { margin-bottom: .5rem; background: rgba(52,211,153,.08); padding: .4rem .7rem; border-radius: 6px; border: 1px solid rgba(52,211,153,.2); font-family: var(--font-mono); color: var(--emerald); font-size: 12px; }
+.rm-exec-expl { color: var(--text); font-size: 13px; }
+.rm-exec-output { margin-top: .5rem; background: rgba(251,191,36,.08); padding: .4rem .7rem; border-radius: 6px; border: 1px solid rgba(251,191,36,.2); font-family: var(--font-mono); color: #fbbf24; font-size: 12px; }
+
+/* Interactive Student Widget Engine Cards */
+.rm-widget-card {
+  background: var(--abyss); border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; margin-top: 1rem; border-top: 3px solid var(--accent);
+}
+.rm-widget-header {
+  padding: .6rem 1rem; background: rgba(99,102,241,.1); border-bottom: 1px solid var(--border);
+  font-size: 12.5px; font-weight: 700; color: var(--frost); display: flex; align-items: center; justify-content: space-between;
+}
+.rm-widget-body { padding: 1.25rem; }
+.rm-widget-input {
+  background: var(--abyss-2); border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text); padding: .35rem .65rem; font-family: var(--font-mono); font-size: 12.5px;
+}
+.rm-widget-input:focus { border-color: var(--accent); outline: none; }
+
+
+
+
+
+/* Quiz */
+.quiz-wrap { }
+.quiz-header { margin-bottom: 1.5rem; }
+.quiz-title { font-size: 1.1rem; font-weight: 800; margin: 0 0 .35rem 0; }
+.quiz-sub { font-size: 13px; color: var(--mist); margin: 0; }
+.quiz-questions { display: flex; flex-direction: column; gap: 1.25rem; margin-bottom: 1.5rem; }
+.quiz-question-block {
+  background: var(--abyss); border: 1px solid var(--border);
+  border-radius: 10px; padding: 1.25rem;
+}
+.quiz-q-number { font-size: 10.5px; color: var(--mist-dim); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .5rem; }
+.quiz-q-text { font-size: 14px; color: var(--frost); font-weight: 600; margin-bottom: 1rem; line-height: 1.6; }
+.quiz-options { display: flex; flex-direction: column; gap: .5rem; }
+.quiz-option {
+  display: flex; align-items: center; gap: .875rem; padding: .75rem 1rem;
+  background: var(--abyss-2); border: 1px solid var(--border); border-radius: 8px;
+  cursor: pointer; transition: border-color .15s, background .15s;
+}
+.quiz-option:hover { border-color: rgba(99,102,241,.4); background: rgba(99,102,241,.04); }
+.quiz-option.selected { border-color: var(--accent); background: rgba(99,102,241,.08); }
+.quiz-option.correct { border-color: var(--emerald) !important; background: rgba(52,211,153,.1) !important; }
+.quiz-option.wrong   { border-color: #ef4444 !important; background: rgba(239,68,68,.1) !important; }
+.quiz-opt-letter {
+  width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%;
+  background: rgba(255,255,255,.06); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; font-family: var(--font-mono);
+}
+.quiz-option.selected .quiz-opt-letter { background: var(--accent); border-color: var(--accent); color: #fff; }
+.quiz-option.correct .quiz-opt-letter  { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+.quiz-option.wrong .quiz-opt-letter    { background: #ef4444; border-color: #ef4444; color: #fff; }
+.quiz-opt-text { font-size: 13.5px; color: var(--text); }
+.quiz-q-feedback { padding: .6rem; background: rgba(255,255,255,.02); border-radius: 6px; margin-top: .75rem; }
+.quiz-explanation { display: flex; align-items: center; gap: .5rem; font-size: 13px; flex-wrap: wrap; }
+.quiz-correct-tag { color: var(--emerald); font-weight: 700; font-size: 12.5px; }
+.quiz-wrong-tag   { color: #ef4444; font-weight: 700; font-size: 12.5px; }
+.quiz-footer { }
+.quiz-score-preview { margin-bottom: 1rem; }
+.quiz-pass-banner {
+  background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.3);
+  border-radius: 10px; padding: 1rem 1.25rem; font-size: 13.5px; color: var(--text); line-height: 1.6;
+}
+.quiz-fail-banner {
+  background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.25);
+  border-radius: 10px; padding: 1rem 1.25rem; font-size: 13.5px; color: var(--text); line-height: 1.6;
+}
+.quiz-completed-state { text-align: center; padding: 1.5rem; }
+
+/* Empty state */
+.rm-empty-state {
+  text-align: center; padding: 2.5rem 1rem;
+  color: var(--mist); background: var(--abyss-2); border-radius: 10px;
 }
 
-/* Tabs */
-.learn-tabs {
-  display: flex;
-  gap: .5rem;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 1.75rem;
-  flex-wrap: wrap;
+/* ── Bottom Navigation Bar (Previous / Next) ──────────────── */
+.module-nav {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 1rem; margin-top: 2rem; padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
 }
-.learn-tab {
-  padding: .6rem 1rem;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--mist);
-  border-bottom: 2px solid transparent;
-  cursor: pointer;
-  transition: color .15s, border-color .15s;
-  white-space: nowrap;
-  background: none;
-  border: none;
+.module-nav .btn { min-width: 140px; justify-content: center; }
+.module-nav .btn:disabled {
+  opacity: .35; cursor: not-allowed; pointer-events: none;
 }
-.learn-tab:hover { color: var(--text); }
-.learn-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
-.learn-tab.locked {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.learn-tab.locked:hover {
-  color: var(--mist);
-}
+.btn-unlocked { background: var(--emerald) !important; color: #fff !important; }
 
-/* Toggle level of explanation */
-.level-toggle-bar {
-  display: flex;
-  gap: 0.5rem;
-  background: var(--abyss-2);
-  padding: 0.25rem;
-  border-radius: 8px;
-  margin-bottom: 1.5rem;
-  border: 1px solid var(--border);
-}
-.level-toggle-btn {
-  flex: 1;
-  padding: 0.4rem;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--mist);
-  background: none;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-.level-toggle-btn.active {
-  background: var(--accent);
-  color: #fff;
-}
-
-/* AI Learning Assistant */
-.ai-assistant-card {
-  background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(236,72,153,0.05));
-  border: 1px solid rgba(139,92,246,0.25);
-  border-radius: var(--r-md);
-  padding: 1.25rem;
-  margin-bottom: 1.25rem;
-}
-.ai-tools-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-.ai-tool-btn {
-  padding: 0.5rem;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  font-size: 11.5px;
-  color: var(--text);
-  cursor: pointer;
-  text-align: left;
-  transition: background 0.15s, border-color 0.15s;
-}
-.ai-tool-btn:hover {
-  background: rgba(99,102,241,0.08);
-  border-color: var(--accent);
-}
-
-/* Interview prep mock interview section */
-.mock-interview-section {
-  background: linear-gradient(135deg, rgba(52,211,153,0.1), rgba(16,185,129,0.05));
-  border: 1px solid rgba(52,211,153,0.25);
-  border-radius: var(--r-md);
-  padding: 1.25rem;
-  margin-bottom: 1.25rem;
-}
-
-/* Markdown sections for switcher */
-.notes-level-section {
-  display: none;
-}
-.notes-level-section.active {
-  display: block;
-}
-
-/* Right panel */
+/* ── Right Panel ─────────────────────────────────────────── */
 .learn-right-panel {
   background: var(--surface);
   border-left: 1px solid var(--border);
@@ -387,491 +653,90 @@
   display: flex;
   flex-direction: column;
 }
-.learn-right-section {
-  padding: 1rem;
-  border-bottom: 1px solid var(--border);
-}
+.learn-right-section { padding: .875rem 1rem; border-bottom: 1px solid var(--border); }
 .learn-right-section-title {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  color: var(--mist-dim);
-  margin-bottom: .75rem;
-  font-family: var(--font-mono);
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--mist-dim); margin-bottom: .75rem;
 }
 
-/* Modals overlay styling */
+/* Progress ring */
+.progress-ring-wrap { display: flex; align-items: center; gap: .875rem; margin-bottom: .875rem; }
+.progress-ring { flex-shrink: 0; transform: rotate(-90deg); }
+.progress-ring-text { font-size: 1.1rem; font-weight: 800; color: var(--frost); }
+.progress-ring-sub  { font-size: 11px; color: var(--mist-dim); margin-top: 2px; }
+
+/* Tier bars */
+.rp-tier-row { margin-bottom: .65rem; }
+.rp-tier-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .2rem; }
+.rp-tier-label { font-size: 12px; font-weight: 600; }
+.rp-tier-stat { font-size: 11px; color: var(--mist); }
+
+/* AI assistant */
+.ai-assistant-card {
+  background: linear-gradient(135deg, rgba(139,92,246,.08), rgba(236,72,153,.04));
+  border: 1px solid rgba(139,92,246,.2); border-radius: 8px; padding: 1rem; margin-bottom: .75rem;
+}
+.ai-tools-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; margin-top: .6rem; }
+.ai-tool-btn {
+  padding: .45rem .5rem; background: rgba(255,255,255,.03); border: 1px solid var(--border);
+  border-radius: 6px; font-size: 11.5px; color: var(--text); cursor: pointer;
+  text-align: left; transition: background .15s, border-color .15s;
+}
+.ai-tool-btn:hover { background: rgba(99,102,241,.08); border-color: var(--accent); }
+
+/* Mock interview section */
+.mock-interview-section {
+  background: linear-gradient(135deg, rgba(52,211,153,.08), rgba(16,185,129,.04));
+  border: 1px solid rgba(52,211,153,.2); border-radius: 8px; padding: 1rem;
+}
+
+/* Video modal */
 .vid-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.85);
-  z-index: 9000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s;
+  display: none; position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,.75); align-items: center; justify-content: center;
 }
-.vid-modal.open {
-  opacity: 1;
-  pointer-events: all;
-}
+.vid-modal.active { display: flex; }
 .vid-modal-box {
-  background: var(--surface);
-  border-radius: var(--r-md);
-  width: min(900px, 95vw);
-  overflow: hidden;
-  border: 1px solid var(--border);
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); overflow: hidden; width: 90%; max-width: 800px;
 }
 .vid-modal-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.85rem 1rem;
-  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .875rem 1.25rem; border-bottom: 1px solid var(--border);
 }
-.vid-modal-title { font-size: 14px; font-weight: 600; }
-.vid-iframe-wrap { aspect-ratio: 16/9; background: #000; }
-.vid-iframe-wrap iframe { width: 100%; height: 100%; border: none; }
+.vid-modal-title { font-size: 14px; font-weight: 700; }
+.vid-iframe-wrap { position: relative; padding-bottom: 56.25%; height: 0; }
+.vid-iframe-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
 
-/* ── EduNet v6.1 Learning Journey Styling ───────────────────── */
-.lesson-journey-container {
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-  margin-top: 1rem;
+/* Sidebar mobile overlay */
+.sidebar-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.6);
+  z-index: 300;
 }
+.sidebar-overlay.active { display: block; }
 
-/* Base Card */
-.journey-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 1.75rem;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-  border-left: 4px solid var(--concept-accent, var(--accent));
-}
+/* Toast container */
+.toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999; display: flex; flex-direction: column; gap: .5rem; pointer-events: none; }
 
-.journey-card h2, .journey-card h3 {
-  margin-top: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--text);
+/* ── Responsive Breakpoints ──────────────────────────────── */
+@media (max-width: 1199px) {
+  .learn-layout { grid-template-columns: 280px 1fr; }
+  .learn-right-panel { display: none; }
 }
-
-.journey-card-content {
-  color: var(--mist);
-  line-height: 1.7;
-  font-size: 14.5px;
-}
-
-/* Concept Color Themes */
-.theme-variables { --concept-accent: #3b82f6; }
-.theme-constants { --concept-accent: #60a5fa; }
-.theme-ifstatement { --concept-accent: #f59e0b; }
-.theme-loops     { --concept-accent: #10b981; }
-.theme-functions { --concept-accent: #8b5cf6; }
-.theme-arrays    { --concept-accent: #f43f5e; }
-.theme-classes   { --concept-accent: #ec4899; }
-.theme-objects   { --concept-accent: #14b8a6; }
-.theme-joins     { --concept-accent: #a855f7; }
-.theme-restapi   { --concept-accent: #06b6d4; }
-.theme-json      { --concept-accent: #84cc16; }
-.theme-http      { --concept-accent: #e11d48; }
-
-/* Interactive Checkpoint */
-.checkpoint-card {
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(99, 102, 241, 0.04));
-  border: 1px dashed rgba(59, 130, 246, 0.3);
-  border-left: 4px solid #3b82f6;
-}
-.checkpoint-question {
-  font-weight: 600;
-  font-size: 15px;
-  margin-bottom: 1rem;
-}
-.checkpoint-options {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  margin-bottom: 1.25rem;
-}
-.checkpoint-option {
-  padding: 0.75rem 1rem;
-  background: var(--abyss);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  transition: all 0.2s;
-  font-size: 13.5px;
-}
-.checkpoint-option:hover {
-  background: var(--abyss-2);
-  border-color: var(--accent);
-}
-.checkpoint-option.correct {
-  background: rgba(16, 185, 129, 0.12) !important;
-  border-color: var(--emerald) !important;
-  color: var(--emerald) !important;
-}
-.checkpoint-option.wrong {
-  background: rgba(239, 68, 68, 0.12) !important;
-  border-color: #ef4444 !important;
-  color: #ef4444 !important;
-}
-.checkpoint-feedback {
-  font-size: 13px;
-  color: var(--mist);
-  background: var(--abyss-2);
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  border-left: 3px solid var(--concept-accent);
-  display: none;
-}
-.checkpoint-feedback.show {
-  display: block;
-}
-
-/* Stepper Card */
-.stepper-layout {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 1.5rem;
-  margin-top: 1rem;
-}
-@media (max-width: 768px) {
-  .stepper-layout {
-    grid-template-columns: 1fr;
+@media (max-width: 767px) {
+  .learn-layout { grid-template-columns: 1fr; grid-template-rows: 52px 1fr; }
+  .learn-sidebar {
+    position: fixed; top: 52px; left: 0; bottom: 0; width: 300px;
+    z-index: 400; transform: translateX(-100%);
   }
-}
-.stepper-code-panel {
-  background: var(--abyss);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 1rem;
-  font-family: var(--font-mono);
-  font-size: 13.5px;
-  position: relative;
-  overflow: hidden;
-}
-.stepper-code-line {
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  opacity: 0.6;
-  transition: all 0.25s;
-  display: flex;
-}
-.stepper-code-line.active {
-  opacity: 1;
-  background: rgba(99, 102, 241, 0.15);
-  box-shadow: inset 3px 0 0 var(--concept-accent);
-}
-.stepper-line-number {
-  color: var(--mist-dim);
-  width: 25px;
-  user-select: none;
-}
-.stepper-visual-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-.stepper-explanation-box {
-  background: var(--abyss-2);
-  padding: 0.85rem;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  font-size: 13px;
-  min-height: 80px;
-}
-.stepper-console-box {
-  background: #000;
-  border-radius: 8px;
-  padding: 0.85rem;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  color: #fff;
-  border: 1px solid #222;
-}
-.stepper-console-line {
-  color: #10b981;
-}
-.stepper-nav {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
-
-/* RAM Memory Card Diagram */
-.memory-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  background: var(--abyss);
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid var(--border);
-}
-.memory-table th, .memory-table td {
-  padding: 0.75rem 1rem;
-  text-align: left;
-  border-bottom: 1px solid var(--border);
-}
-.memory-table th {
-  background: var(--abyss-2);
-  color: var(--mist-dim);
-}
-.memory-table tr.active-slot {
-  background: rgba(59, 130, 246, 0.08);
-}
-.memory-address { color: var(--mist-dim); }
-.memory-label { color: var(--concept-accent); font-weight: 700; }
-.memory-value { color: var(--emerald); }
-
-/* Gradual Code Progress */
-.gradual-code-card {
-  background: var(--abyss);
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  margin-top: 1rem;
-  overflow: hidden;
-}
-.gradual-code-step {
-  padding: 1rem;
-  border-bottom: 1px solid var(--border);
-  transition: all 0.3s;
-}
-.gradual-code-step.active {
-  background: rgba(99,102,241,0.05);
-}
-.gradual-code-explain {
-  font-size: 13.5px;
-  color: var(--mist);
-  margin-bottom: 0.5rem;
-}
-
-/* BTS details panel */
-.bts-summary {
-  cursor: pointer;
-  padding: 0.75rem;
-  font-weight: 600;
-  color: var(--concept-accent);
-  background: var(--abyss);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  user-select: none;
-}
-.bts-summary:hover {
-  background: var(--abyss-2);
-}
-.bts-details-box {
-  padding: 1.25rem;
-  background: var(--abyss-2);
-  border: 1px solid var(--border);
-  border-top: none;
-  border-radius: 0 0 8px 8px;
-  font-size: 13.5px;
-}
-
-/* Locked card overlay */
-.journey-card-locked {
-  filter: blur(2px);
-  opacity: 0.5;
-  pointer-events: none;
-}
-.lock-overlay-btn {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  padding: 0.75rem 1.5rem;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
-}
-
-/* ── Stepper Header ─────────────────────────────────────────── */
-.stepper-header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  overflow-x: auto;
-  padding: 0.75rem 0.5rem;
-  margin-bottom: 1.5rem;
-  border-bottom: 1px solid var(--border);
-  scrollbar-width: none;
-}
-.stepper-header::-webkit-scrollbar {
-  display: none;
-}
-.stepper-step {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--mist-dim);
-  white-space: nowrap;
-  cursor: pointer;
-  padding: 0.35rem 0.6rem;
-  border-radius: 6px;
-  background: rgba(255,255,255,0.01);
-  border: 1px solid transparent;
-  transition: all 0.2s ease;
-}
-.stepper-step:hover {
-  color: var(--frost);
-  background: var(--surface-hover);
-}
-.stepper-step.active {
-  color: var(--accent);
-  background: rgba(99,102,241,0.08);
-  border-color: rgba(99,102,241,0.2);
-}
-.stepper-step.completed {
-  color: var(--emerald);
-}
-.stepper-step-indicator {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1.5px solid var(--mist-dim);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 9px;
-  font-weight: 800;
-}
-.stepper-step.active .stepper-step-indicator {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #fff;
-}
-.stepper-step.completed .stepper-step-indicator {
-  border-color: var(--emerald);
-  background: var(--emerald);
-  color: #fff;
-}
-.stepper-arrow {
-  color: var(--border);
-  font-size: 10px;
-}
-
-/* ── Interactive Quiz & Checkpoint option buttons ────────────── */
-.quiz-options {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
-.quiz-option {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  background: var(--abyss-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.75rem 1rem;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-size: 14px;
-}
-.quiz-option:hover {
-  border-color: var(--accent);
-  background: rgba(99,102,241,0.04);
-}
-.quiz-option.selected {
-  border-color: var(--accent);
-  background: rgba(99,102,241,0.08);
-  box-shadow: 0 0 12px rgba(99,102,241,0.15);
-}
-.quiz-option.correct {
-  border-color: var(--emerald) !important;
-  background: rgba(16,185,129,0.1) !important;
-  color: var(--emerald) !important;
-}
-.quiz-option.wrong {
-  border-color: var(--rose) !important;
-  background: rgba(244,63,94,0.1) !important;
-  color: var(--rose) !important;
-}
-
-/* ── Interactive Practice solution blocks ───────────────────── */
-.exercise-sol-toggle {
-  background: var(--abyss-2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 1rem;
-  margin-top: 0.75rem;
-}
-
-/* ── Bottom Step Navigation Bar ────────────────────────────── */
-.step-nav-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 2rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--border);
-}
-
-/* ── Prevent Code Block Container Overflow & Layout Breaks ────────────────── */
-pre {
-  width: 100% !important;
-  max-width: 100% !important;
-  overflow: hidden !important;
-  position: relative !important;
-  word-break: normal !important;
-}
-
-pre code {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  overflow-x: auto !important;
-  white-space: pre !important;
-  word-break: normal !important;
-  font-family: 'JetBrains Mono', 'Fira Code', monospace !important;
-}
-
-.copy-btn {
-  position: absolute !important;
-  top: 0.5rem !important;
-  right: 0.5rem !important;
-  z-index: 10 !important;
-  padding: 0.25rem 0.5rem !important;
-  font-size: 11px !important;
-  background: rgba(6, 8, 17, 0.75) !important;
-  border: 1px solid var(--border) !important;
-  color: var(--text) !important;
-  border-radius: 4px !important;
-  cursor: pointer !important;
-  transition: background 0.15s, border-color 0.15s !important;
-}
-
-.copy-btn:hover {
-  background: var(--accent) !important;
-  border-color: var(--accent) !important;
-  color: #fff !important;
+  .learn-sidebar.mobile-open { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,.4); }
+  .sb-toggle-btn { display: flex; align-items: center; gap: .35rem; }
+  .learn-content-inner { padding: 1.25rem 1rem 2.5rem; }
+  .rm-section-card { padding: 1.25rem; }
+  .learn-module-title { font-size: 1.3rem; }
+  .lesson-tab .tab-label { display: none; }
+  .lesson-tab { padding: .55rem .6rem; }
+  .tab-icon { font-size: 16px; }
 }
 </style>
 </head>
@@ -890,7 +755,7 @@ pre code {
   </div>
 </div>
 
-<!-- AI Chat Modal -->
+<!-- AI Chat Modal (existing — preserved) -->
 <div class="vid-modal" id="aiModal">
   <div class="vid-modal-box" style="max-width:650px;">
     <div class="vid-modal-top">
@@ -898,44 +763,29 @@ pre code {
       <button class="btn btn-icon" id="aiModalClose">✕</button>
     </div>
     <div style="padding:1.5rem;height:400px;overflow-y:auto;background:var(--abyss);" id="aiChatHistory">
-      <div style="color:var(--mist);font-size:13.5px;margin-bottom:1rem;">Hello! I am your AI Study Assistant. I can help explain, simplify, optimize code, or generate practice cards. Ask me anything!</div>
+      <div style="color:var(--mist);font-size:13.5px;margin-bottom:1rem;">Hello! I am your AI Study Assistant. I can help explain, simplify, or generate practice. Ask me anything!</div>
     </div>
-    <div style="display:flex;padding:1rem;background:var(--surface);border-top:1px solid var(--border);gap:0.5rem;">
-      <input type="text" id="aiChatInput" style="flex:1;background:var(--abyss-2);border:1px solid var(--border);border-radius:6px;color:#fff;padding:0.6rem 0.85rem;font-size:13px;" placeholder="Ask AI a question about this topic...">
+    <div style="display:flex;padding:1rem;background:var(--surface);border-top:1px solid var(--border);gap:.5rem;">
+      <input type="text" id="aiChatInput" style="flex:1;background:var(--abyss-2);border:1px solid var(--border);border-radius:6px;color:#fff;padding:.6rem .85rem;font-size:13px;" placeholder="Ask AI a question about this topic...">
       <button class="btn btn-primary" id="aiSendBtn">Ask AI</button>
     </div>
   </div>
 </div>
 
-<!-- Certification Exam Modal -->
-<div class="vid-modal" id="examModal">
-  <div class="vid-modal-box" style="max-width:750px;">
-    <div class="vid-modal-top">
-      <span class="vid-modal-title">🏆 Roadmap Certification Exam</span>
-      <button class="btn btn-icon" id="examModalClose">✕</button>
-    </div>
-    <div style="padding:2rem;background:var(--abyss);max-height:550px;overflow-y:auto;">
-      <div id="examIntro" style="margin-bottom:1.5rem;">
-        <h3 style="margin-bottom:0.5rem;">Ready to certify your skills?</h3>
-        <p style="color:var(--mist);font-size:13.5px;line-height:1.6;margin-bottom:1.25rem;">This exam contains 12 comprehensive scenario and logical questions testing your total mastery of the roadmap track. You must score 70% or higher to pass and receive your verified, shareable completion certificate.</p>
-        <button class="btn btn-primary" id="startExamBtn">Start Certification Exam</button>
-      </div>
-      <div id="examQuizContainer" style="display:none;"></div>
-      <div id="examScore" style="display:none;padding:1.5rem;background:var(--abyss-2);border:1px solid var(--border);border-radius:var(--r-md);text-align:center;"></div>
-    </div>
-    <div style="display:flex;justify-content:flex-end;padding:1rem;background:var(--surface);border-top:1px solid var(--border);display:none;" id="examFooter">
-      <button class="btn btn-primary" id="submitExamBtn">Submit Certification Exam</button>
-    </div>
-  </div>
-</div>
+<!-- Mobile sidebar overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
 
 <div class="learn-layout">
 
-  <!-- Topbar -->
+  <!-- ── Topbar ─────────────────────────────────────────── -->
   <header class="learn-topbar">
+    <button class="sb-toggle-btn" id="sidebarToggleBtn" aria-label="Toggle sidebar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      Menu
+    </button>
     <a href="roadmaps.html" class="learn-topbar-logo">
       <div class="nav-mark">
-        <svg viewBox="0 0 24 24" fill="none" width="16" height="16">
+        <svg viewBox="0 0 24 24" fill="none" width="14" height="14">
           <path d="M4 12h6M14 12h6M12 4v6M12 14v6" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
         </svg>
       </div>
@@ -943,51 +793,53 @@ pre code {
     </a>
     <div class="learn-topbar-breadcrumb">
       <a href="roadmaps.html" style="color:var(--mist);text-decoration:none;">Roadmaps</a>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
       <span id="tbRoadmapName">Loading...</span>
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
       <span id="tbModuleName" style="color:var(--mist-dim);">Select a lesson</span>
     </div>
     <div class="learn-topbar-actions">
       <div>
-        <div style="font-size:10px;color:var(--mist-dim);text-align:right;margin-bottom:2px;" id="tbProgress">0/0 completed</div>
+        <div style="font-size:10px;color:var(--mist-dim);text-align:right;margin-bottom:2px;" id="tbProgress">0/0 lessons</div>
         <div class="learn-progress-bar-mini">
           <div class="learn-progress-bar-mini-fill" id="tbProgressBar" style="width:0%"></div>
         </div>
       </div>
-      <a href="user.html" class="dash-avatar" id="topbarAvatar" style="text-decoration:none;width:32px;height:32px;font-size:12px;">ST</a>
+      <a href="user.html" class="dash-avatar" id="topbarAvatar" style="text-decoration:none;width:30px;height:30px;font-size:11px;">ST</a>
     </div>
   </header>
 
-  <!-- Left Sidebar — Modules Accordion List -->
+  <!-- ── Left Sidebar (LMS Hierarchy) ───────────────────── -->
   <aside class="learn-sidebar" id="learnSidebar">
     <div class="learn-sidebar-header">
       <div class="learn-sidebar-title" id="sbRoadmapTitle">Loading...</div>
-      <div class="learn-sidebar-sub" id="sbRoadmapSub">12 modules</div>
+      <div class="learn-sidebar-sub" id="sbRoadmapSub">0 lessons</div>
       <div class="learn-sidebar-prog">
-        <div class="progress-bar" style="margin-top:.4rem;height:6px;background:var(--abyss-2);border-radius:99px;overflow:hidden;">
-          <div class="progress-fill" id="sbProgressFill" style="width:0%;background:var(--accent);height:100%;border-radius:99px;"></div>
+        <div class="rm-prog-track" style="height:5px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:.35rem;">
+          <div class="rm-prog-fill" id="sbProgressFill" style="width:0%;height:100%;background:var(--accent);border-radius:99px;transition:width .5s ease;"></div>
         </div>
-        <div style="font-size:11px;color:var(--mist-dim);margin-top:.3rem;" id="sbProgressText">0 / 0 complete</div>
+        <div style="font-size:10.5px;color:var(--mist-dim);margin-top:.3rem;" id="sbProgressText">0 / 0 complete</div>
       </div>
     </div>
     <div class="learn-module-accordion" id="moduleList">
-      <!-- Accordions dynamically loaded here -->
+      <!-- Level → Module → Lesson hierarchy rendered by SidebarManager -->
     </div>
   </aside>
 
-  <!-- Center — Learning Content -->
-  <main class="learn-content" id="learnContent">
+  <!-- ── Center Content Area ───────────────────────────── -->
+  <main class="learn-content" id="learnContent" role="main">
     <div class="learn-content-inner" id="contentInner">
-      <!-- Loading state -->
-      <div id="contentLoading" style="padding:3rem 0;text-align:center;color:var(--mist);">
-        <div style="font-size:2.5rem;margin-bottom:1rem;">🗺️</div>
-        <div style="font-size:16px;font-weight:600;">Select a lesson to start learning</div>
-        <div style="font-size:13px;margin-top:.5rem;">Choose from the left panel</div>
+
+      <!-- Initial Loading / Error state -->
+      <div id="contentLoading" style="display:flex;">
+        <div style="font-size:2.5rem;margin-bottom:.75rem;">🗺️</div>
+        <div style="font-size:16px;font-weight:600;color:var(--text);">Select a lesson to start learning</div>
+        <div style="font-size:13px;color:var(--mist);">Choose from the sidebar on the left</div>
       </div>
-      
-      <!-- Content Area (hidden until loaded) -->
+
+      <!-- Content area (hidden until lesson loaded) -->
       <div id="moduleContent" style="display:none;">
+
         <!-- Completion Banner -->
         <div class="completion-banner" id="completionBanner">
           <div style="font-size:2rem;margin-bottom:.5rem;">🎉</div>
@@ -995,130 +847,59 @@ pre code {
           <p>You earned <strong id="completionXP">+100 XP</strong> for completing this lesson.</p>
         </div>
 
+        <!-- Lesson Header -->
         <div class="learn-module-header">
-          <div class="learn-module-eyebrow" id="moduleRoadmapLabel">Roadmap</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem;">
+            <div class="learn-module-eyebrow" id="moduleRoadmapLabel" style="margin:0;">Roadmap</div>
+            <button class="btn-bookmark" id="bookmarkBtn">📑 Bookmark</button>
+          </div>
           <h1 class="learn-module-title" id="moduleTitle">Lesson Title</h1>
           <p class="learn-module-desc" id="moduleDesc">Description</p>
-          <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;">
-            <span class="learn-xp-badge">⭐ <span id="moduleXP">100</span> XP on completion</span>
-            <span class="badge badge-muted" id="moduleLanguageBadge">javascript</span>
-            <span class="badge badge-green" id="moduleStatusBadge">Unlocked</span>
+          <div style="display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;">
+            <span class="learn-xp-badge">⭐ <span id="moduleXP">100</span> XP</span>
+            <span class="badge badge-muted" id="moduleLanguageBadge">general</span>
+            <span class="badge badge-green" id="moduleStatusBadge">In Progress</span>
           </div>
         </div>
 
-        <!-- Stepper Visual Progress Tracker -->
-        <div id="courseStepper" class="stepper-header" style="display:none;"></div>
+        <!-- Lesson breadcrumb -->
+        <div id="lessonBreadcrumb" aria-label="Lesson breadcrumb"></div>
 
-        <!-- Tabs -->
-        <div class="learn-tabs" id="learnTabs">
-          <!-- Populated dynamically via JS -->
-        </div>
-
-        <!-- 17-Stage Learning Journey Containers -->
-        <div id="tab-overview" class="tab-panel">
-          <div id="overviewContainer"></div>
-        </div>
-        <div id="tab-objectives" class="tab-panel" style="display:none;">
-          <div id="objectivesContainer"></div>
-        </div>
-        <div id="tab-motivation" class="tab-panel" style="display:none;">
-          <div id="motivationContainer"></div>
-        </div>
-        <div id="tab-theory" class="tab-panel" style="display:none;">
-          <div id="theoryContainer"></div>
-        </div>
-        <div id="tab-visualization" class="tab-panel" style="display:none;">
-          <div id="visualizationContainer"></div>
-        </div>
-        <div id="tab-interactive" class="tab-panel" style="display:none;">
-          <div id="interactiveContainer"></div>
-        </div>
-        <div id="tab-code" class="tab-panel" style="display:none;">
-          <div id="codeContainer"></div>
-        </div>
-        <div id="tab-practice" class="tab-panel" style="display:none;">
-          <div id="practiceContainer"></div>
-        </div>
-        <div id="tab-debugging" class="tab-panel" style="display:none;">
-          <div id="debuggingContainer"></div>
-        </div>
-        <div id="tab-quiz" class="tab-panel" style="display:none;">
-          <div id="quizContainer"></div>
-        </div>
-        <div id="tab-interview" class="tab-panel" style="display:none;">
-          <div id="interviewContainer"></div>
-        </div>
-        <div id="tab-project" class="tab-panel" style="display:none;">
-          <div id="projectContainer"></div>
-        </div>
-        <div id="tab-assignment" class="tab-panel" style="display:none;">
-          <div id="assignmentContainer"></div>
-        </div>
-        <div id="tab-notes" class="tab-panel" style="display:none;">
-          <div id="notesContainer"></div>
-          <div style="margin-top:1.5rem;padding:1.25rem;background:var(--abyss-2);border:1px solid var(--border);border-radius:var(--r-md);">
-            <label for="studentNotesArea" style="display:block;font-size:13px;font-weight:600;margin-bottom:.5rem;color:var(--text);">Write your personal notes for this lesson:</label>
-            <textarea id="studentNotesArea" style="width:100%;height:220px;background:var(--abyss);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);padding:1rem;font-family:inherit;font-size:14px;resize:vertical;" placeholder="Write down key takeaways, syntax notes, or questions..."></textarea>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.75rem;">
-              <span id="notesStatus" style="font-size:12px;color:var(--mist-dim);">Saved locally & synced to backend.</span>
-              <button class="btn btn-primary btn-sm" id="saveNotesBtn">Save Notes</button>
-            </div>
-          </div>
-        </div>
-        <div id="tab-cheatsheet" class="tab-panel" style="display:none;">
-          <div id="cheatsheetContainer"></div>
-        </div>
-        <div id="tab-revision" class="tab-panel" style="display:none;">
-          <div id="revisionContainer"></div>
-        </div>
-        <div id="tab-complete" class="tab-panel" style="display:none;">
-          <div id="completeContainer"></div>
-        </div>
-        <div id="moduleCompleteView" class="tab-panel" style="display:none;">
-          <div id="moduleCompleteContainer"></div>
+        <!-- 10-Tab navigation -->
+        <div class="learn-tabs" id="learnTabs" role="tablist" aria-label="Lesson sections">
+          <!-- Populated by LessonNav.renderTabHeaders() -->
         </div>
 
-        <!-- Timed Exam/Assessment Workspace -->
-        <div id="examWorkspace" style="display:none; margin-top:2rem; padding:2rem; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md); position:relative;">
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:1rem; margin-bottom:1.5rem;">
-            <div>
-              <h2 id="examTitle" style="margin:0; font-size:1.5rem; color:var(--text);">Level Assessment</h2>
-              <p id="examSubtitle" style="margin:.25rem 0 0 0; font-size:12px; color:var(--mist);"></p>
-            </div>
-            <div style="display:flex; align-items:center; gap:1.5rem;">
-              <div id="examTimer" style="font-size:1.25rem; font-weight:800; color:var(--accent); font-family:var(--font-mono); background:var(--abyss-2); padding:0.5rem 1rem; border-radius:6px; border:1px solid var(--border);">00:00</div>
-              <button class="btn btn-secondary btn-sm" id="exitExamBtn">Exit Exam</button>
-            </div>
-          </div>
-          <div id="examQuestionsContainer" style="min-height:200px;"></div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2rem;">
-            <button class="btn btn-secondary" id="examPrevBtn">Previous Question</button>
-            <div id="examProgress" style="font-weight:600; font-size:13px; color:var(--mist);">Question 1 of 50</div>
-            <button class="btn btn-primary" id="examNextBtn">Next Question</button>
-          </div>
-          <div style="display:flex; justify-content:center; gap:0.5rem; margin-top:1.5rem; flex-wrap:wrap;" id="examPagination"></div>
-          <div style="display:flex; justify-content:flex-end; gap:1rem; margin-top:2rem; border-top:1px solid var(--border); padding-top:1.5rem;">
-            <button class="btn btn-secondary" id="saveExamSessionBtn">Save & Resume</button>
-            <button class="btn btn-primary" id="submitExamBtn" style="background:var(--emerald);">Submit Assessment</button>
-          </div>
+        <!-- Tab panels (one per tab) -->
+        <div id="tab-panel-overview"   class="lesson-tab-panel" role="tabpanel" aria-labelledby="tab-btn-overview"></div>
+        <div id="tab-panel-objectives" class="lesson-tab-panel" role="tabpanel" aria-labelledby="tab-btn-objectives"></div>
+        <div id="tab-panel-theory"     class="lesson-tab-panel" role="tabpanel" aria-labelledby="tab-btn-theory"></div>
+        <div id="tab-panel-examples"   class="lesson-tab-panel" role="tabpanel" aria-labelledby="tab-btn-examples"></div>
+        <div id="tab-panel-code"       class="lesson-tab-panel" role="tabpanel" aria-labelledby="tab-btn-code"></div>
+        <div id="tab-panel-practice"   class="lesson-tab-panel" role="tabpanel" aria-labelledby="tab-btn-practice"></div>
+        <div id="tab-panel-exercise"   class="lesson-tab-panel" role="tabpanel" aria-labelledby="tab-btn-exercise"></div>
+        <div id="tab-panel-resources"  class="lesson-tab-panel" role="tabpanel" aria-labelledby="tab-btn-resources"></div>
+        <div id="tab-panel-summary"    class="lesson-tab-panel" role="tabpanel" aria-labelledby="tab-btn-summary"></div>
+        <div id="tab-panel-quiz"       class="lesson-tab-panel" role="tabpanel" aria-labelledby="tab-btn-quiz"></div>
+
+        <!-- Bottom Prev/Next navigation -->
+        <div class="module-nav" id="moduleNav" style="display:none;">
+          <button class="btn btn-secondary" id="prevModBtn" disabled>← Previous Lesson</button>
+          <button class="btn btn-primary"   id="nextModBtn" disabled>Next Lesson 🔒 →</button>
         </div>
 
-        <!-- Navigation -->
-        <div class="module-nav" id="moduleNav" style="margin-top:2rem;">
-          <button class="btn btn-secondary" id="prevModBtn" style="display:none;">← Previous Lesson</button>
-          <button class="btn btn-primary" id="nextModBtn" style="display:none;">Next Lesson →</button>
-        </div>
-      </div>
-    </div>
+      </div><!-- #moduleContent -->
+    </div><!-- #contentInner -->
   </main>
 
-  <!-- Right Panel -->
+  <!-- ── Right Panel ────────────────────────────────────── -->
   <aside class="learn-right-panel" id="rightPanel">
-    <!-- Progress -->
+
+    <!-- Overall Progress -->
     <div class="learn-right-section">
       <div class="learn-right-section-title">Your Progress</div>
       <div class="progress-ring-wrap">
-        <svg class="progress-ring" width="60" height="60" viewBox="0 0 60 60">
+        <svg class="progress-ring" width="56" height="56" viewBox="0 0 60 60">
           <circle cx="30" cy="30" r="24" fill="none" stroke="var(--border)" stroke-width="5"/>
           <circle id="progressRingCircle" cx="30" cy="30" r="24" fill="none" stroke="var(--accent)" stroke-width="5"
             stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="150.8"
@@ -1129,73 +910,105 @@ pre code {
           <div class="progress-ring-sub" id="progressRingLabel">0 / 0 done</div>
         </div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:.4rem;">
-        <div style="display:flex;justify-content:space-between;font-size:12px;">
+      <div style="display:flex;flex-direction:column;gap:.3rem;font-size:12px;">
+        <div style="display:flex;justify-content:space-between;">
           <span style="color:var(--mist);">Lessons complete</span>
           <span id="rp_modules" style="font-weight:600;">0 / 0</span>
         </div>
-        <div style="display:flex;justify-content:space-between;font-size:12px;">
+        <div style="display:flex;justify-content:space-between;">
           <span style="color:var(--mist);">XP earned</span>
           <span id="rp_xp" style="font-weight:600;color:var(--accent);">0 XP</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:.25rem;">
+          <span style="color:var(--mist);">Est. remaining</span>
+          <span id="rpTimeRemaining" style="font-weight:600;color:var(--mist-dim);">—</span>
         </div>
       </div>
     </div>
 
-    <!-- AI Learning Assistant -->
+    <!-- Level Progress Bars -->
+    <div class="learn-right-section">
+      <div class="learn-right-section-title">Level Progress</div>
+      <div id="rpLevelBars">
+        <!-- Populated by ProgressManager._updateLevelBars() -->
+        <div style="font-size:12px;color:var(--mist-dim);">Loading...</div>
+      </div>
+    </div>
+
+    <!-- Current Lesson Info -->
+    <div class="learn-right-section">
+      <div class="learn-right-section-title">Now Learning</div>
+      <div style="display:flex;flex-direction:column;gap:.3rem;font-size:12px;">
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--mist);">Level</span>
+          <span id="rpCurrentLevel" style="font-weight:600;">—</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--mist);">Module</span>
+          <span id="rpCurrentModule" style="font-weight:600;text-align:right;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">—</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--mist);">Lesson</span>
+          <span id="rpCurrentLesson" style="font-weight:600;text-align:right;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI Study Assistant -->
     <div class="learn-right-section">
       <div class="learn-right-section-title">AI Study Assistant</div>
       <div class="ai-assistant-card">
-        <div style="font-size:11.5px;color:var(--mist);line-height:1.5;">🔮 Leverage our AI helper to explain syntax, generate quizzes, or simplify this lesson.</div>
+        <div style="font-size:11.5px;color:var(--mist);line-height:1.5;">🔮 Ask AI to explain syntax, generate quizzes, or simplify this lesson.</div>
         <div class="ai-tools-grid">
           <button class="ai-tool-btn" data-ai="explain">💡 Explain</button>
           <button class="ai-tool-btn" data-ai="simplify">👶 Simplify</button>
           <button class="ai-tool-btn" data-ai="debug">🐛 Debug</button>
-          <button class="ai-tool-btn" data-ai="optimize">⚡ Optimize</button>
+          <button class="ai-tool-btn" data-ai="quiz">📝 Quiz Me</button>
         </div>
       </div>
     </div>
 
-    <!-- Related Videos -->
-    <div class="learn-right-section" id="rightVideosSection">
-      <div class="learn-right-section-title">Related Videos</div>
-      <div id="rightVideos"><!-- videos --></div>
-    </div>
-
-    <!-- Resources -->
-    <div class="learn-right-section" id="rightResourcesSection">
-      <div class="learn-right-section-title">Resources & Docs</div>
-      <div id="rightResources"><!-- resources --></div>
-    </div>
-
-    <!-- Interview Prep Section -->
+    <!-- Interview Prep -->
     <div class="learn-right-section">
       <div class="learn-right-section-title">Interview Prep</div>
       <div class="mock-interview-section">
-        <div style="font-size:12px;color:var(--mist);line-height:1.5;margin-bottom:0.75rem;">Practice top companies interview questions mock sessions.</div>
+        <div style="font-size:11.5px;color:var(--mist);line-height:1.5;margin-bottom:.65rem;">Practice top companies interview questions in mock sessions.</div>
         <button class="btn btn-secondary btn-sm btn-full" id="mockInterviewBtn" style="justify-content:center;">🎯 Start Mock Interview</button>
       </div>
     </div>
 
-    <!-- Roadmap Certificate / Final Exam -->
+    <!-- Certification -->
     <div class="learn-right-section" id="certExamSection">
       <div class="learn-right-section-title">Certification</div>
       <div id="certSection">
-        <div style="font-size:12.5px;color:var(--mist);line-height:1.6;" id="certLabel">Complete all lessons to unlock the certification exam.</div>
-        <div style="text-align:center;font-size:2rem;margin:.75rem 0;">🏆</div>
-        <button class="btn btn-secondary btn-sm btn-full" id="takeExamBtn" style="display:none;justify-content:center;margin-bottom:0.5rem;background:var(--accent);color:#fff;">📝 Take Exam</button>
-        <button class="btn btn-secondary btn-sm btn-full" id="viewCertBtn" style="display:none;justify-content:center;">View Certificate</button>
+        <div style="font-size:12px;color:var(--mist);line-height:1.6;" id="certLabel">Complete all lessons to unlock the certification exam.</div>
+        <div style="text-align:center;font-size:1.75rem;margin:.65rem 0;">🏆</div>
+        <button class="btn btn-secondary btn-sm btn-full" id="takeExamBtn" style="display:none;justify-content:center;background:var(--accent);color:#fff;">📝 Take Exam</button>
       </div>
     </div>
+
   </aside>
 
-</div>
+</div><!-- .learn-layout -->
 
 <div class="toast-container" id="toastContainer"></div>
 
+<!-- Script load order: utilities → ui → adapters → managers → orchestrator -->
 <script src="js/api.js"></script>
 <script src="js/page-shell.js"></script>
+<script src="js/roadmap-ui.js"></script>
 <script src="js/stage-engine.js"></script>
 <script src="js/lesson-adapter.js"></script>
+<script src="js/interactive-widgets.js"></script>
+<script src="js/sidebar-manager.js"></script>
+
+<script src="js/progress-manager.js"></script>
+<script src="js/quiz-manager.js"></script>
+<script src="js/lesson-navigation.js"></script>
+<script src="js/lesson-memory-manager.js"></script>
+<script src="js/ai-tool-dispatcher.js"></script>
+<script src="js/interview-engine.js"></script>
+<script src="js/interview-workspace.js"></script>
 <script src="js/roadmap-learn.js"></script>
 </body>
 </html>

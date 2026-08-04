@@ -1,0 +1,86 @@
+{
+  "title": "Loops: Repeating Actions Automatically",
+  "learningObjectives": [
+    "Use `for` loops to repeat code a fixed number of times",
+    "Understand the step counter variable in loop iterations",
+    "Automate repetitive tasks without writing duplicate code"
+  ],
+  "realLifeStory": {
+    "title": "Walking 5 Steps",
+    "text": "Imagine walking across a room:\n- Step 1 👣\n- Step 2 👣\n- Step 3 👣\n- Step 4 👣\n- Step 5 🏁 (Destination Reached!)\n\nInstead of shouting five separate commands (\"Take step 1! Take step 2! Take step 3!\"), you simply say **\"Repeat taking a step 5 times!\"**\n\nIn programming, a **Loop** repeats a block of code over and over until the count is finished."
+  },
+  "visualDiagramDescription": {
+    "type": "footsteps_stepper",
+    "description": "Footsteps line showing 👣 Step 1 ➔ 👣 Step 2 ➔ 👣 Step 3 ➔ 👣 Step 4 ➔ 🏁 Step 5 (Finished)."
+  },
+  "interactiveWidgetDefinition": {
+    "type": "loop_stepper_widget",
+    "config": {
+      "maxCount": 5
+    }
+  },
+  "stepByStepExplanation": "A `for` loop uses a counter variable (like `i` or `step`) that increases on every iteration from 0 up to the target number.",
+  "executionWalkthrough": [
+    {
+      "step": 1,
+      "title": "Iteration 1 (i = 0)",
+      "code": "for i in range(3):\n    print(\"Step\", i)",
+      "state": "Loop Iteration: 1 (i = 0)",
+      "explanation": "Python starts the loop. Counter `i` is 0. Prints \"Step 0\".",
+      "output": "Step 0"
+    },
+    {
+      "step": 2,
+      "title": "Iteration 2 (i = 1)",
+      "code": "    print(\"Step\", i)",
+      "state": "Loop Iteration: 2 (i = 1)",
+      "explanation": "Python increments `i` to 1 and repeats the block. Prints \"Step 1\".",
+      "output": "Step 1"
+    },
+    {
+      "step": 3,
+      "title": "Iteration 3 (i = 2)",
+      "code": "    print(\"Step\", i)",
+      "state": "Loop Iteration: 3 (i = 2)",
+      "explanation": "Python increments `i` to 2. Prints \"Step 2\" and terminates loop.",
+      "output": "Step 2"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "bad": "for i in range(5):\nprint(i)",
+      "good": "for i in range(5):\n    print(i)",
+      "explanation": "Code inside a loop MUST be indented! Indentation tells Python which lines to repeat."
+    }
+  ],
+  "guidedPractice": {
+    "prompt": "Complete the loop to repeat 4 times.",
+    "code": "for i in range(____):",
+    "solution": "4"
+  },
+  "miniChallenge": "Write a `for` loop using `range(1, 6)` that prints the numbers 1 through 5.",
+  "miniProject": {
+    "title": "Rocket Countdown Launcher",
+    "description": "Count down from 3 to 1 using a loop, then print Blast Off! 🚀",
+    "starterCode": "for i in range(3, 0, -1):\n    print(i)\nprint(\"Blast Off! 🚀\")",
+    "expectedOutput": "3\n2\n1\nBlast Off! 🚀"
+  },
+  "quiz": [
+    {
+      "question": "How many times will `range(5)` execute the body of a loop?",
+      "options": ["5 times (from 0 to 4)", "4 times", "6 times", "1 time"],
+      "correct": 0,
+      "explanation": "`range(5)` generates 5 counter values: 0, 1, 2, 3, and 4."
+    }
+  ],
+  "lessonSummary": [
+    "Loops repeat code automatically without duplicating lines",
+    "`for i in range(N)` repeats code N times",
+    "The loop counter variable starts at 0 by default",
+    "All lines inside the loop must be indented"
+  ],
+  "bridgeToNextLesson": {
+    "nextTitle": "Functions: Reusable Code Machines",
+    "text": "Now that you can repeat actions with loops, let's learn how to package code into reusable recipe machines called Functions!"
+  }
+}

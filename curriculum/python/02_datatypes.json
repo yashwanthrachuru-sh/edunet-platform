@@ -1,0 +1,87 @@
+{
+  "title": "Data Types: Strings, Integers, and Floats",
+  "learningObjectives": [
+    "Distinguish between text strings, whole numbers (integers), and decimal numbers (floats)",
+    "Enclose text in quotes (`\"Alice\"`) so Python recognizes it as a string",
+    "Perform mathematical operations on numbers without quotes"
+  ],
+  "realLifeStory": {
+    "title": "Kitchen Storage Jars",
+    "text": "Imagine your kitchen counter:\n- You keep water in a **liquid bottle**\n- You keep flour in a **sealable glass jar**\n- You keep utensils in a **wooden rack**\n\nYou would never pour soup into a wooden rack! Different items need different types of containers.\n\nIn Python, every value belongs to a specific **Data Type** so your computer knows what you can do with it (like adding two numbers together versus concatenating two words)."
+  },
+  "visualDiagramDescription": {
+    "type": "datatype_jars",
+    "description": "Three distinct storage containers: 🫙 Integer Jar holding 42, 🏷️ String Jar holding \"Hello\", 💧 Float Jar holding 99.9."
+  },
+  "interactiveWidgetDefinition": {
+    "type": "datatype_classifier",
+    "config": {
+      "sampleValues": [
+        { "value": "18", "type": "Integer (Whole Number)" },
+        { "value": "\"Alice\"", "type": "String (Text in Quotes)" },
+        { "value": "99.99", "type": "Float (Decimal Number)" }
+      ]
+    }
+  },
+  "stepByStepExplanation": "Python has 3 core basic data types: 1) **Integer** (whole numbers like `10`), 2) **Float** (decimal numbers like `19.99`), and 3) **String** (text wrapped in quotes like `\"Hello\"`).",
+  "executionWalkthrough": [
+    {
+      "step": 1,
+      "title": "Store Whole Number (Integer)",
+      "code": "item_count = 5",
+      "state": "Type: int | Value: 5",
+      "explanation": "Numbers without decimal points or quotes are stored as Integers."
+    },
+    {
+      "step": 2,
+      "title": "Store Decimal Number (Float)",
+      "code": "price = 19.99",
+      "state": "Type: float | Value: 19.99",
+      "explanation": "Numbers with a decimal point are stored as Floats."
+    },
+    {
+      "step": 3,
+      "title": "Store Text String (String)",
+      "code": "greeting = \"Hello World\"",
+      "state": "Type: str | Value: \"Hello World\"",
+      "explanation": "Text enclosed inside quotation marks (`\" \"`) is stored as a String."
+    }
+  ],
+  "commonMistakes": [
+    {
+      "bad": "age = \"18\" + \"2\"",
+      "good": "age = 18 + 2",
+      "explanation": "If you put quotes around numbers (`\"18\" + \"2\"`), Python glues text together (`\"182\"`) instead of adding mathematically (`20`)!"
+    }
+  ],
+  "guidedPractice": {
+    "prompt": "Create a string variable named `city` holding the text \"Hyderabad\".",
+    "code": "city = ____",
+    "solution": "\"Hyderabad\""
+  },
+  "miniChallenge": "Create an integer `apples = 5` and a float `cost = 2.5`. Calculate total cost by multiplying `apples * cost` and print the result.",
+  "miniProject": {
+    "title": "Shopping Receipt Calculator",
+    "description": "Calculate subtotal, tax (5%), and total for a shopping purchase using numbers!",
+    "starterCode": "item_name = \"Wireless Mouse\"\nprice = 25.0\nquantity = 2\n\nsubtotal = price * quantity\ntax = subtotal * 0.05\ntotal = subtotal + tax\n\nprint(\"Item:\", item_name)\nprint(\"Total Price: $\", total)",
+    "expectedOutput": "Item: Wireless Mouse\nTotal Price: $ 52.5"
+  },
+  "quiz": [
+    {
+      "question": "What data type is the value `\"42\"` (with quotes)?",
+      "options": ["String (Text)", "Integer (Whole Number)", "Float (Decimal)", "Boolean"],
+      "correct": 0,
+      "explanation": "Any value wrapped inside quotation marks is a String, even if the characters inside look like digits!"
+    }
+  ],
+  "lessonSummary": [
+    "Integers are whole numbers without decimals (e.g. 10, 42)",
+    "Floats are decimal numbers (e.g. 3.14, 99.9)",
+    "Strings are text enclosed in quotation marks (e.g. \"Hello\")",
+    "Quotes tell Python to treat values as text instead of numbers"
+  ],
+  "bridgeToNextLesson": {
+    "nextTitle": "Conditionals: Making Decisions with If/Else",
+    "text": "Now that you can store text and numbers, let's learn how programs make decisions based on values!"
+  }
+}

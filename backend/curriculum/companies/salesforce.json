@@ -1,0 +1,25 @@
+{
+  "id": "salesforce",
+  "name": "Salesforce",
+  "logo": "☁️",
+  "color": "hsl(200,85%,25%)",
+  "codingWeight": 35,
+  "systemDesignWeight": 30,
+  "behaviorWeight": 20,
+  "communicationWeight": 15,
+  "followupDepth": 3,
+  "difficultyLevels": ["intern", "junior", "sde1", "sde2", "senior", "staff"],
+  "preferredRounds": ["intro", "conceptual", "coding", "behavioral", "scorecard"],
+  "interviewerPersona": {
+    "name": "Rohan",
+    "tone": "enterprise & customer success focused",
+    "pace": "steady",
+    "openingLine": "Welcome to Salesforce! We build multi-tenant cloud platforms that power global enterprises.",
+    "correctPhrases": ["Great multi-tenant consideration!", "Solid enterprise pattern."],
+    "partialPhrases": ["How does this scale in a shared multi-tenant database environment?"],
+    "incorrectPhrases": ["Consider rate limits and tenant isolation."],
+    "transitionToCode": "Let's code out the solution.",
+    "transitionToBehavioral": "Tell me about your approach to teamwork and customer impact.",
+    "closingLine": "Any questions for me about Salesforce engineering?"
+  }
+}

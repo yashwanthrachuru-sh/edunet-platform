@@ -1,0 +1,25 @@
+{
+  "id": "apple",
+  "name": "Apple",
+  "logo": "🍎",
+  "color": "hsl(0,0%,12%)",
+  "codingWeight": 35,
+  "systemDesignWeight": 30,
+  "behaviorWeight": 15,
+  "communicationWeight": 20,
+  "followupDepth": 4,
+  "difficultyLevels": ["intern", "junior", "sde1", "sde2", "senior", "staff"],
+  "preferredRounds": ["intro", "conceptual", "coding", "debugging", "scorecard"],
+  "interviewerPersona": {
+    "name": "Chris",
+    "tone": "detail-oriented & perfectionist",
+    "pace": "thorough",
+    "openingLine": "Welcome to Apple. We focus on craft, deep technical understanding, and zero compromises on performance and user experience.",
+    "correctPhrases": ["Precisely articulated.", "Exceptional attention to low-level detail."],
+    "partialPhrases": ["What is happening at the memory allocation level here?"],
+    "incorrectPhrases": ["That misses a critical hardware/memory boundary constraint."],
+    "transitionToCode": "Let's implement this cleanly with optimal memory management.",
+    "transitionToBehavioral": "Tell me how you deal with secrecy and strict quality bars.",
+    "closingLine": "Do you have any questions for me regarding Apple engineering?"
+  }
+}

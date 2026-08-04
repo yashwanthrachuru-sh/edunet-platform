@@ -1,0 +1,90 @@
+{
+  "title": "Operating Systems: CPU Scheduling & Processes",
+  "learningObjectives": [
+    "Understand CPU processes, threads, and context switching",
+    "Explore Round-Robin and First-Come First-Served CPU scheduling",
+    "Recognize how operating systems multitask seamlessly"
+  ],
+  "realLifeStory": {
+    "title": "The Airport Runway Traffic Controller",
+    "text": "Imagine an airport with a single busy runway (the **CPU Core**):\n- Ten airplanes (**Programs / Processes**) are waiting to take off.\n- If Airplane 1 hogged the runway for 3 hours, no other airplane could leave!\n\nInstead, the Air Traffic Controller (**Operating System Scheduler**) allocates a **2-minute time slot** to each airplane in round-robin order.\n\nBecause the controller switches between planes so quickly, all flights depart smoothly without delays! This is how your laptop runs a web browser, music player, and code editor at the same time on a single CPU core."
+  },
+  "visualDiagramDescription": {
+    "type": "cpu_runway_timeline",
+    "description": "CPU Core Runway: [0-10ms: Process A (Browser)] ➔ Context Switch ➔ [10-20ms: Process B (Music Player)]."
+  },
+  "interactiveWidgetDefinition": {
+    "type": "cpu_scheduler_animator",
+    "config": {
+      "quantumMs": 10,
+      "processes": ["Browser", "Music Player", "Code Editor"]
+    }
+  },
+  "stepByStepExplanation": "The Operating System maintains a **Ready Queue** of processes. The **CPU Scheduler** allocates a fixed time quantum (e.g. 10ms) to the active process. When the quantum expires, a **Context Switch** saves process state and switches CPU execution to the next process.",
+  "executionWalkthrough": [
+    {
+      "step": 1,
+      "title": "Process A Enters CPU",
+      "code": "cpu.run(Process_A, quantum=10ms)",
+      "state": "CPU Core ➔ Process A (Browser)",
+      "explanation": "OS allocates CPU core to Process A for 10 milliseconds."
+    },
+    {
+      "step": 2,
+      "title": "Timer Interrupt & Context Switch",
+      "code": "kernel.context_switch(Process_A, Process_B)",
+      "state": "Saving P_A State ➔ Loading P_B State",
+      "explanation": "Timer interrupt fires. OS saves Process A registers into PCB and loads Process B registers."
+    },
+    {
+      "step": 3,
+      "title": "Process B Executes",
+      "code": "cpu.run(Process_B, quantum=10ms)",
+      "state": "CPU Core ➔ Process B (Music Player)",
+      "explanation": "Process B runs on CPU core for its 10ms time slice.",
+      "output": "Audio buffer updated"
+    }
+  ],
+  "commonMistakes": [
+    {
+      "bad": "infinite_loop_without_yield()",
+      "good": "loop_with_async_yield()",
+      "explanation": "A process that hogs CPU without yielding blocks other background threads unless the OS forcibly pre-empts it!"
+    }
+  ],
+  "guidedPractice": {
+    "prompt": "What is saving the state of one process and loading another called?",
+    "code": "action = '____ Switch'",
+    "solution": "Context"
+  },
+  "miniChallenge": "Calculate average waiting time for 2 processes taking 4ms and 6ms in FCFS order.",
+  "miniProject": {
+    "title": "Round-Robin CPU Scheduler Simulator",
+    "description": "Simulate a Round-Robin scheduler with 10ms quantum across 3 tasks!",
+    "starterCode": "queue = ['Task A', 'Task B', 'Task C']\nquantum = 10\nfor t in range(2):\n    current = queue.pop(0)\n    print(f'CPU Running {current} for {quantum}ms')\n    queue.append(current)",
+    "expectedOutput": "CPU Running Task A for 10ms\nCPU Running Task B for 10ms"
+  },
+  "quiz": [
+    {
+      "question": "What is the primary role of the Operating System CPU Scheduler?",
+      "options": [
+        "To allocate CPU execution time among competing active processes",
+        "To format the hard drive",
+        "To render CSS styles",
+        "To send HTTP web requests"
+      ],
+      "correct": 0,
+      "explanation": "The OS scheduler determines which process gets CPU core execution time and for how long."
+    }
+  ],
+  "lessonSummary": [
+    "Processes represent running program instances in OS memory",
+    "The CPU Scheduler allocates time slices to processes",
+    "Context Switching saves and restores process registers in PCB",
+    "Round-Robin scheduling gives every process equal time slices"
+  ],
+  "bridgeToNextLesson": {
+    "nextTitle": "Memory Management & Virtual RAM",
+    "text": "Now that you understand CPU scheduling, let's learn how Operating Systems manage Virtual RAM pages!"
+  }
+}
