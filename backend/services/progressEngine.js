@@ -31,41 +31,6 @@ class XPService {
     const pts = parseInt(amount, 10);
     if (isNaN(pts) || pts <= 0) return { xp: 0, level: 1, awarded: false };
 
-<<<<<<< HEAD
-    // FIX (Bug #3): Check idempotency via xp_ledger BEFORE updating users table.
-    // The old code always ran `UPDATE users SET xp = xp + ?` even when the ledger
-    // row already existed (ON DUPLICATE KEY UPDATE only prevents duplicate ledger rows,
-    // not the user XP increment).
-    let alreadyAwarded = false;
-    try {
-      const [[existing]] = await db.query(
-        `SELECT id FROM xp_ledger WHERE user_id = ? AND source = ? LIMIT 1`,
-        [userId, source]
-      );
-      if (existing) {
-        alreadyAwarded = true;
-      } else {
-        await db.query(
-          `INSERT INTO xp_ledger (user_id, source, amount) VALUES (?, ?, ?)`,
-          [userId, source, pts]
-        );
-      }
-    } catch (e) {
-      // xp_ledger table may be optional; ignore if missing but still award XP
-    }
-
-    if (!alreadyAwarded) {
-      // FIX (Bug #6): Update XP first, then compute level from the NEW xp total
-      await db.query(
-        `UPDATE users SET xp = IFNULL(xp, 0) + ? WHERE id = ?`,
-        [pts, userId]
-      );
-      // Compute level from the updated xp total (separate query to avoid stale read)
-      await db.query(
-        `UPDATE users SET level = FLOOR(IFNULL(xp, 0) / 500) + 1 WHERE id = ?`,
-        [userId]
-      );
-=======
     // ── 1. Claim the source in the ledger FIRST (atomic dedup) ──
     let claimed = false;
     try {
@@ -94,7 +59,6 @@ class XPService {
             level = FLOOR((IFNULL(xp, 0) + ?) / 500) + 1
         WHERE id = ?
       `, [pts, pts, userId]);
->>>>>>> 48a3edc4008d2335ecf6edd1a09cb0ece3785b27
     }
 
     const [[user]] = await db.query(
